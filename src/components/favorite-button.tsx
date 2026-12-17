@@ -32,7 +32,8 @@ export function FavoriteButton({ spaceId, className }: { spaceId: string; classN
     if (res.status === 401) { setSaved(false); router.push(`/login?next=${encodeURIComponent(location.pathname)}`); return; }
     if (!res.ok) { setSaved(!next); return; }
     const set = await loadSaved();
-    next ? set.add(spaceId) : set.delete(spaceId);
+    if (next) set.add(spaceId);
+    else set.delete(spaceId);
   }
 
   return (
