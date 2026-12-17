@@ -83,6 +83,7 @@ model User {
   bookings     Booking[]
   reviews      Review[]
   payments     Payment[]
+  favorites    Favorite[]
   subscription Subscription?
 }
 
@@ -139,6 +140,7 @@ model Space {
   blockedDates BlockedDate[]
   bookings     Booking[]
   reviews      Review[]
+  favorites    Favorite[]
 
   @@index([status, city])
   @@index([status, category])
@@ -260,4 +262,16 @@ model Payment {
 
   @@index([userId, createdAt])
   @@index([providerRef])
+}
+
+model Favorite {
+  userId    String
+  spaceId   String
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@id([userId, spaceId])
+  @@index([userId, createdAt])
 }
