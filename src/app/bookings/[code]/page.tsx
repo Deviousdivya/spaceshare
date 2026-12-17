@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { CheckCircle2, FileText, Printer } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { expireStaleHolds, runMaintenance } from "@/lib/bookings";
+import { runMaintenance } from "@/lib/bookings";
 import { formatMoney, formatVenueDateTime } from "@/lib/utils";
 import { StatusBadge } from "@/components/status-badge";
 import { CancelButton, ReviewForm, SignForm } from "@/components/booking-controls";
