@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import { SearchBar } from "@/components/search-bar";
+import { SpacesResults } from "@/components/spaces-results";
+import { parseSearchParams } from "@/lib/search-params";
+
+export const metadata: Metadata = {
+  title: "Explore spaces to rent",
+  description: "Browse meeting rooms, commercial kitchens, studios, storage and warehouses near you. Book by the hour, day or month.",
+  alternates: { canonical: "/spaces" },
+};
+
+export default async function SpacesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const raw = await searchParams;
+  const params = parseSearchParams(raw);
+  return (
+    <div className="container-page py-8">
+      <h1 className="mb-5 text-3xl font-bold">Explore spaces</h1>
+      <div className="mb-8">
+        <SearchBar compact initial={{ q: params.q, category: params.category, lat: params.lat?.toString(), lng: params.lng?.toString() }} />
+      </div>
+      <SpacesResults params={params} basePath="/spaces" />
+    </div>
+  );
+}

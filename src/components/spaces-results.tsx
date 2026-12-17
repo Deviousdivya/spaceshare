@@ -1,0 +1,111 @@
+import Link from "next/link";
+import { SearchX } from "lucide-react";
+import { searchSpaces, type SearchParams } from "@/lib/spaces";
+import { CATEGORIES } from "@/lib/constants";
+import { SpaceCardView, lowestPrice } from "./space-card";
+import { SpacesMap } from "./map-lazy";
+
+function qs(base: Record<string, string | undefined>, over: Record<string, string | undefined>) {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries({ ...base, ...over })) if (v) p.set(k, v);
+  return p.toString();
+}
+
+export async function SpacesResults({
+  params,
+  basePath,
+  fixed = {},
+}: {
+  params: SearchParams;
+  basePath: string;
+  fixed?: Partial<SearchParams>;
+}) {
+  const merged = { ...params, ...fixed };
+  const { items, total, page, pageSize } = await searchSpaces(merged);
+  const pages = Math.max(Math.ceil(total / pageSize), 1);
+  const current: Record<string, string | undefined> = {
+    q: params.q,
+    category: fixed.category ? undefined : params.category,
+    unit: params.unit,
+    maxPrice: params.maxPrice?.toString(),
+    capacity: params.capacity?.toString(),
+    lat: params.lat?.toString(),
+    lng: params.lng?.toString(),
+    sort: params.sort,
+  };
+
+  const pins = items.map((s) => ({ id: s.id, slug: s.slug, title: s.title, lat: s.lat, lng: s.lng, price: lowestPrice(s)?.amount }));
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
+      <aside aria-label="Filters" className="lg:sticky lg:top-24 lg:self-start">
+        <form action={basePath} className="card space-y-4 p-4">
+          {params.q && <input type="hidden" name="q" value={params.q} />}
+          {params.lat !== undefined && <><input type="hidden" name="lat" value={params.lat} /><input type="hidden" name="lng" value={params.lng} /></>}
+          {!fixed.category && (
+            <div>
+              <label className="label" htmlFor="f-cat">Space type</label>
+              <select id="f-cat" name="category" defaultValue={params.category ?? ""} className="input">
+                <option value="">All types</option>
+                {Object.entries(CATEGORIES).map(([k, c]) => <option key={k} value={k}>{c.label}</option>)}
+              </select>
+            </div>
+          )}
+          <div>
+            <label className="label" htmlFor="f-unit">Rent by</label>
+            <select id="f-unit" name="unit" defaultValue={params.unit ?? ""} className="input">
+              <option value="">Any</option><option value="HOUR">Hour</option><option value="DAY">Day</option><option value="MONTH">Month</option>
+            </select>
+          </div>
+          <div>
+            <label className="label" htmlFor="f-max">Max price (USD)</label>
+            <input id="f-max" name="maxPrice" type="number" min={1} defaultValue={params.maxPrice} className="input" placeholder="No limit" />
+          </div>
+          <div>
+            <label className="label" htmlFor="f-cap">Min. capacity</label>
+            <input id="f-cap" name="capacity" type="number" min={1} defaultValue={params.capacity} className="input" placeholder="Any" />
+          </div>
+          <div>
+            <label className="label" htmlFor="f-sort">Sort by</label>
+            <select id="f-sort" name="sort" defaultValue={params.sort ?? ""} className="input">
+              <option value="">Recommended</option>
+              {params.lat !== undefined && <option value="distance">Nearest</option>}
+              <option value="price_asc">Price: low to high</option>
+              <option value="price_desc">Price: high to low</option>
+              <option value="rating">Top rated</option>
+              <option value="newest">Newest</option>
+            </select>
+          </div>
+          <button className="btn-primary w-full">Apply filters</button>
+          <Link href={basePath} className="block text-center text-sm text-slate-500 hover:text-slate-800">Clear all</Link>
+        </form>
+      </aside>
+
+      <section aria-live="polite">
+        <p className="mb-4 text-sm text-slate-600"><strong className="text-ink">{total}</strong> space{total === 1 ? "" : "s"} found{params.lat !== undefined ? " near you" : ""}</p>
+        {items.length === 0 ? (
+          <div className="card grid place-items-center gap-3 px-6 py-16 text-center">
+            <SearchX size={36} className="text-slate-400" />
+            <h2 className="text-lg font-semibold">No spaces match these filters</h2>
+            <p className="max-w-sm text-sm text-slate-600">Try widening your price range, removing a filter, or searching a nearby city.</p>
+            <Link href={basePath} className="btn-secondary">Reset filters</Link>
+          </div>
+        ) : (
+          <>
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {items.map((s, i) => <SpaceCardView key={s.id} space={s} priority={i < 3} />)}
+            </div>
+            <div className="mt-10 h-96 overflow-hidden rounded-2xl border border-slate-200"><SpacesMap pins={pins} height={384} /></div>
+            {pages > 1 && (
+              <nav aria-label="Pagination" className="mt-8 flex items-center justify-center gap-2">
+                {page > 1 && <Link rel="prev" className="btn-secondary" href={`${basePath}?${qs(current, { page: String(page - 1) })}`}>Previous</Link>}
+                <span className="px-3 text-sm text-slate-600">Page {page} of {pages}</span>
+                {page < pages && <Link rel="next" className="btn-secondary" href={`${basePath}?${qs(current, { page: String(page + 1) })}`}>Next</Link>}
+              </nav>
+            )}
+          </>
+        )}
+      </section>
+    </div>
+  );
+}
