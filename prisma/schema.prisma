@@ -127,7 +127,6 @@ model Space {
   monthlyRateCents Int?
   minHours         Int      @default(1)
   currency         String   @default("USD")
-  instantBook      Boolean  @default(true)
 
   ratingAvg   Float @default(0)
   ratingCount Int   @default(0)
