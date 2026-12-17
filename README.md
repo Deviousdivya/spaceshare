@@ -4,7 +4,7 @@
 
 Owners list spare space and earn from it. Renters discover space near them, check a live availability calendar, sign a digital agreement and pay online.
 
-**Live:** https://spaceshare-app.vercel.app
+**Live:** https://spaceshare-lac.vercel.app
 
 ## Features
 
