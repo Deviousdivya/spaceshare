@@ -8,6 +8,7 @@ import { CATEGORIES, siteUrl } from "@/lib/constants";
 import { citySlug, formatMoney, minutesToLabel, formatVenueDate } from "@/lib/utils";
 import { BookingWidget } from "@/components/booking-widget";
 import { SpacesMap } from "@/components/map-lazy";
+import { FavoriteButton } from "@/components/favorite-button";
 
 export const revalidate = 300;
 export const dynamicParams = true;
@@ -73,7 +74,7 @@ export default async function SpacePage({ params }: Props) {
         <Link href="/spaces" className="hover:text-brand-700">Spaces</Link> / <Link href={`/category/${cat.slug}`} className="hover:text-brand-700">{cat.label}</Link> / <Link href={`/city/${citySlug(space.city)}`} className="hover:text-brand-700">{space.city}</Link>
       </nav>
 
-      <h1 className="text-3xl font-bold sm:text-4xl">{space.title}</h1>
+      <div className="flex items-start justify-between gap-4"><h1 className="text-3xl font-bold sm:text-4xl">{space.title}</h1><FavoriteButton spaceId={space.id} className="shrink-0 border border-slate-200" /></div>
       <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
         {space.ratingCount > 0 && <span className="inline-flex items-center gap-1 font-medium text-ink"><Star size={15} className="fill-amber-400 text-amber-400" />{space.ratingAvg.toFixed(1)} ({space.ratingCount} review{space.ratingCount > 1 ? "s" : ""})</span>}
         <span className="inline-flex items-center gap-1"><MapPin size={15} />{space.address}, {space.city}, {space.region}</span>

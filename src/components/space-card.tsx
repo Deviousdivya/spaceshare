@@ -4,6 +4,7 @@ import { Crown, MapPin, Star, Users } from "lucide-react";
 import type { SpaceCard as Card } from "@/lib/spaces";
 import { CATEGORIES } from "@/lib/constants";
 import { formatMoney } from "@/lib/utils";
+import { FavoriteButton } from "./favorite-button";
 
 export function lowestPrice(s: Pick<Card, "hourlyRateCents" | "dailyRateCents" | "monthlyRateCents" | "currency">) {
   if (s.hourlyRateCents) return { amount: formatMoney(s.hourlyRateCents, s.currency), per: "hour" };
@@ -15,7 +16,8 @@ export function lowestPrice(s: Pick<Card, "hourlyRateCents" | "dailyRateCents" |
 export function SpaceCardView({ space, priority = false }: { space: Card; priority?: boolean }) {
   const price = lowestPrice(space);
   return (
-    <article className="group card overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg">
+    <article className="group card relative overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg">
+      <FavoriteButton spaceId={space.id} className="absolute right-3 top-3 z-10" />
       <Link href={`/spaces/${space.slug}`} className="block" aria-label={space.title}>
         <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
           <Image
@@ -28,7 +30,7 @@ export function SpaceCardView({ space, priority = false }: { space: Card; priori
           />
           <span className="chip absolute left-3 top-3 bg-white/90 backdrop-blur">{CATEGORIES[space.category].label}</span>
           {space.featured && (
-            <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1 text-xs font-bold text-amber-950">
+            <span className="absolute right-14 top-3 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1 text-xs font-bold text-amber-950">
               <Crown size={12} /> Featured
             </span>
           )}
