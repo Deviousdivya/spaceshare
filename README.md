@@ -17,7 +17,7 @@ Owners list spare space and earn from it. Renters discover space near them, chec
 | Agreements | A rental agreement is generated for every booking, hashed (SHA-256) and e-signed by renter and owner |
 | Payments | Stripe Checkout + webhooks when keys are set; otherwise a clearly-labelled sandbox checkout. Refund policy: full refund >24h before start |
 | Revenue | Renters pay an 8% service fee; owners pay 12% commission (5% on **Premium**, $29/mo) → premium owners also get priority placement |
-| Management | Renter trips, host bookings, earnings chart, payment history, reviews & ratings |
+| Management | Saved spaces, renter trips, host bookings, earnings chart, payment history, reviews & ratings |
 | SEO | Server-rendered + ISR pages, per-page metadata & canonicals, JSON-LD (`LocalBusiness`, `BreadcrumbList`, `WebSite`), sitemap, robots, OG image |
 
 ## Tech stack
