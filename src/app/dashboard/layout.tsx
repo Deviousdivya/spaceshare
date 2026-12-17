@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, CalendarClock, Crown, LayoutDashboard, Ticket } from "lucide-react";
+import { Building2, CalendarClock, Crown, Heart, LayoutDashboard, Ticket } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false, follow: false } };
@@ -8,6 +8,7 @@ export const metadata: Metadata = { title: "Dashboard", robots: { index: false, 
 const links = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/trips", label: "My bookings", icon: Ticket },
+  { href: "/dashboard/saved", label: "Saved spaces", icon: Heart },
   { href: "/dashboard/listings", label: "My listings", icon: Building2 },
   { href: "/dashboard/bookings", label: "Hosting requests", icon: CalendarClock },
   { href: "/dashboard/subscription", label: "Subscription", icon: Crown },
