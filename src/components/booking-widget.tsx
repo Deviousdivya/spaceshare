@@ -103,8 +103,8 @@ export function BookingWidget({
       {units.length > 1 && (
         <div role="tablist" aria-label="Rent by" className="grid grid-flow-col gap-1 rounded-xl bg-slate-100 p-1">
           {units.map((u) => (
-            <button key={u} role="tab" aria-selected={unit === u} onClick={() => setUnit(u)} className={cn("rounded-lg py-2 text-sm font-semibold capitalize transition", unit === u ? "bg-white text-brand-800 shadow-sm" : "text-slate-600")}>
-              {UNIT_LABEL[u].singular}ly
+            <button key={u} role="tab" aria-selected={unit === u} onClick={() => setUnit(u)} className={cn("rounded-lg py-2 text-sm font-semibold transition", unit === u ? "bg-white text-brand-800 shadow-sm" : "text-slate-600")}>
+              {{ HOUR: "Hourly", DAY: "Daily", MONTH: "Monthly" }[u]}
             </button>
           ))}
         </div>

@@ -8,7 +8,7 @@ export function Logo({ className = "" }: { className?: string }) {
         <path d="M9 22V12l7-4 7 4v10" stroke="#fff" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" fill="none" />
         <rect x="13" y="16" width="6" height="6" rx="1.2" fill="#93ebdd" />
       </svg>
-      Space<span className="text-brand-600">Share</span>
+      <span>Space<span className="text-brand-600">Share</span></span>
     </Link>
   );
 }
