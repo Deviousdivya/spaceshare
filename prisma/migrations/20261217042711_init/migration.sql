@@ -285,7 +285,7 @@ ALTER TABLE "Booking"
   ADD CONSTRAINT "booking_no_overlap"
   EXCLUDE USING gist (
     "spaceId" WITH =,
-    tstzrange("startAt", "endAt", '[)') WITH &&
+    tsrange("startAt", "endAt", '[)') WITH &&
   ) WHERE ("status" IN ('PENDING_PAYMENT', 'CONFIRMED', 'COMPLETED'));
 
 ALTER TABLE "Booking" ADD CONSTRAINT "booking_valid_range" CHECK ("endAt" > "startAt");
@@ -293,5 +293,4 @@ ALTER TABLE "Review" ADD CONSTRAINT "review_rating_range" CHECK ("rating" BETWEE
 ALTER TABLE "AvailabilityRule" ADD CONSTRAINT "availability_minutes_valid"
   CHECK ("openMinute" >= 0 AND "closeMinute" <= 1440 AND "closeMinute" > "openMinute");
 
--- Trigram-free simple search helpers
 CREATE INDEX "Space_published_featured_idx" ON "Space" ("status", "ratingAvg" DESC);
