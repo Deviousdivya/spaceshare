@@ -4,12 +4,20 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { createSession, destroySession, hashPassword, verifyPassword } from "@/lib/auth";
 import { loginSchema, signupSchema } from "@/lib/validation";
+import { headers } from "next/headers";
+import { rateLimit } from "@/lib/rate-limit";
+
+async function clientKey(scope: string) {
+  const h = await headers();
+  return `${scope}:${h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown"}`;
+}
 
 export type FormState = { error?: string; fieldErrors?: Record<string, string[] | undefined> } | undefined;
 
 const safeNext = (n: FormDataEntryValue | null) => (typeof n === "string" && n.startsWith("/") && !n.startsWith("//") ? n : "/dashboard");
 
 export async function signupAction(_: FormState, formData: FormData): Promise<FormState> {
+  if (!rateLimit(await clientKey("signup"), 5, 10 * 60_000)) return { error: "Too many sign-up attempts. Try again in a few minutes." };
   const parsed = signupSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors };
 
@@ -29,6 +37,7 @@ export async function signupAction(_: FormState, formData: FormData): Promise<Fo
 }
 
 export async function loginAction(_: FormState, formData: FormData): Promise<FormState> {
+  if (!rateLimit(await clientKey("login"), 8, 5 * 60_000)) return { error: "Too many login attempts. Please wait a few minutes." };
   const parsed = loginSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: "Enter your email and password" };
 
