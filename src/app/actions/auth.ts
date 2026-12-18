@@ -12,7 +12,7 @@ async function clientKey(scope: string) {
   return `${scope}:${h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown"}`;
 }
 
-export type FormState = { error?: string; fieldErrors?: Record<string, string[] | undefined> } | undefined;
+export type FormState = { error?: string; ok?: boolean; fieldErrors?: Record<string, string[] | undefined> } | undefined;
 
 const safeNext = (n: FormDataEntryValue | null) => (typeof n === "string" && n.startsWith("/") && !n.startsWith("//") ? n : "/dashboard");
 
