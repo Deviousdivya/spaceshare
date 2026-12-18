@@ -1,7 +1,6 @@
 import "server-only";
 import type { Prisma, SpaceCategory, BookingUnit } from "@prisma/client";
 import { unstable_cache } from "next/cache";
-import { unstable_cache } from "next/cache";
 import { db } from "./db";
 import { boundingBox, haversineKm } from "./geo";
 
@@ -130,12 +129,12 @@ export const cityStats = unstable_cache(async function cityStatsUncached() {
     take: 12,
   });
   return rows.map((r) => ({ city: r.city, region: r.region, count: r._count._all }));
-}, ["city-stats"], { revalidate: 600, tags: ["spaces"] });, ["city-stats"], { revalidate: 600, tags: ["spaces"] });
+}, ["city-stats"], { revalidate: 600, tags: ["spaces"] });
 
 export const categoryCounts = unstable_cache(async function categoryCountsUncached() {
   const rows = await db.space.groupBy({ by: ["category"], where: { status: "PUBLISHED" }, _count: { _all: true } });
   return Object.fromEntries(rows.map((r) => [r.category, r._count._all])) as Partial<Record<SpaceCategory, number>>;
-}, ["category-counts"], { revalidate: 600, tags: ["spaces"] });, ["category-counts"], { revalidate: 600, tags: ["spaces"] });
+}, ["category-counts"], { revalidate: 600, tags: ["spaces"] });
 
 export async function recalcRating(spaceId: string) {
   const agg = await db.review.aggregate({ where: { spaceId }, _avg: { rating: true }, _count: { _all: true } });
