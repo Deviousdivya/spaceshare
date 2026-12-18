@@ -10,10 +10,23 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
 };
 
+const FAQ = [
+  { q: "Is it free to list a space?", a: "Yes. Listing is free and you only pay commission when a booking is paid. The Free plan allows up to 3 listings." },
+  { q: "Who pays the fees?", a: "Renters pay an 8% service fee on top of the rental price. Owners pay 12% commission on Free and 5% on Premium, deducted from the payout." },
+  { q: "What is the cancellation policy?", a: "Renters who cancel more than 24 hours before the start time get a full refund. If an owner cancels, the renter is always refunded in full." },
+  { q: "Can I rent by the hour, day or month?", a: "Yes. Each owner chooses which of hourly, daily and monthly rates to offer, plus their opening hours and blackout dates." },
+];
+
 export default function PricingPage() {
   const example = 10000;
+  const faqLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
   return (
     <div className="container-page py-14">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <div className="mx-auto max-w-2xl text-center">
         <h1 className="text-4xl font-extrabold">Simple pricing. Both sides share the cost.</h1>
         <p className="mt-4 text-lg text-slate-600">Listing is free. We only earn when a booking happens — and Premium owners keep more of every booking.</p>
@@ -39,6 +52,12 @@ export default function PricingPage() {
           <div><h3 className="font-semibold text-ink">The renter pays</h3><p className="mt-1 text-slate-600">{formatMoney(example)} + {RENTER_FEE_RATE * 100}% service fee = <strong className="text-ink">{formatMoney(example * (1 + RENTER_FEE_RATE))}</strong></p></div>
           <div><h3 className="font-semibold text-ink">The owner receives</h3><p className="mt-1 text-slate-600">Free: <strong className="text-ink">{formatMoney(example * (1 - COMMISSION_RATE.FREE))}</strong> · Premium: <strong className="text-ink">{formatMoney(example * (1 - COMMISSION_RATE.PREMIUM))}</strong></p></div>
         </div>
+      </section>
+      <section className="mx-auto mt-14 max-w-3xl" aria-labelledby="faq">
+        <h2 id="faq" className="text-2xl font-bold">Frequently asked questions</h2>
+        <dl className="mt-6 divide-y divide-slate-200">
+          {FAQ.map((f) => <div key={f.q} className="py-4"><dt className="font-semibold text-ink">{f.q}</dt><dd className="mt-1 text-slate-600">{f.a}</dd></div>)}
+        </dl>
       </section>
     </div>
   );
