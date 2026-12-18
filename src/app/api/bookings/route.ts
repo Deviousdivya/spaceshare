@@ -4,6 +4,7 @@ import { BookingError, createBooking } from "@/lib/bookings";
 import { startBookingCheckout } from "@/lib/payments";
 import { bookingSchema } from "@/lib/validation";
 import { rateLimit } from "@/lib/rate-limit";
+import { log } from "@/lib/logger";
 
 export async function POST(req: Request) {
   const user = await getCurrentUser();
@@ -26,7 +27,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ code: booking.code, url: checkout.url }, { status: 201 });
   } catch (e) {
     if (e instanceof BookingError) return NextResponse.json({ error: e.message }, { status: 409 });
-    console.error("booking failed", e);
+    log.error("booking failed", e, { userId: user.id });
     return NextResponse.json({ error: "Something went wrong creating your booking" }, { status: 500 });
   }
 }

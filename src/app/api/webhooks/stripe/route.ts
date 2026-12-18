@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { db } from "@/lib/db";
+import { log } from "@/lib/logger";
 import { activatePremium, cancelPremium, confirmBookingPayment, stripe } from "@/lib/payments";
 
 export const runtime = "nodejs";
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
         const pi = typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id;
         await confirmBookingPayment(s.metadata.bookingId, pi).catch(async (e) => {
           // Paid after the hold expired and slot was taken: refund automatically.
-          console.error("late payment", e);
+          log.error("late payment after hold expiry", e, { bookingId: s.metadata?.bookingId });
           if (pi) await stripe().refunds.create({ payment_intent: pi });
         });
       } else if (s.metadata?.kind === "premium" && s.metadata.userId) {
