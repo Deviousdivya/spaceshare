@@ -3,7 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, Clock, Crown, MapPin, Maximize2, ShieldCheck, Star, Users } from "lucide-react";
-import { getSpaceBySlug } from "@/lib/spaces";
+import { getSpaceBySlug, similarSpaces } from "@/lib/spaces";
+import { SpaceCardView } from "@/components/space-card";
 import { CATEGORIES, siteUrl } from "@/lib/constants";
 import { citySlug, formatMoney, minutesToLabel, formatVenueDate } from "@/lib/utils";
 import { BookingWidget } from "@/components/booking-widget";
@@ -37,6 +38,7 @@ export default async function SpacePage({ params }: Props) {
   if (!space || space.status !== "PUBLISHED") notFound();
   const cat = CATEGORIES[space.category];
   const premium = space.owner.subscription?.plan === "PREMIUM";
+  const similar = await similarSpaces(space);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -163,6 +165,12 @@ export default async function SpacePage({ params }: Props) {
           />
         </aside>
       </div>
+      {similar.length > 0 && (
+        <section className="mt-16" aria-labelledby="similar">
+          <h2 id="similar" className="mb-5 text-xl font-semibold">Similar {cat.label.toLowerCase()}</h2>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{similar.map((s) => <SpaceCardView key={s.id} space={s} />)}</div>
+        </section>
+      )}
     </div>
   );
 }

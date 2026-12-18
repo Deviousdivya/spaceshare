@@ -144,3 +144,15 @@ export async function recalcRating(spaceId: string) {
     data: { ratingAvg: Math.round((agg._avg.rating ?? 0) * 10) / 10, ratingCount: agg._count._all },
   });
 }
+
+/** Same-category listings (preferring the same city) for internal linking and cross-sell. */
+export async function similarSpaces(space: { id: string; category: SpaceCategory; city: string }, take = 3) {
+  const rows = await db.space.findMany({
+    where: { status: "PUBLISHED", id: { not: space.id }, category: space.category },
+    select: spaceCardSelect,
+    orderBy: [{ ratingAvg: "desc" }, { createdAt: "desc" }],
+    take: 30,
+  });
+  rows.sort((a, b) => Number(b.city === space.city) - Number(a.city === space.city));
+  return rows.slice(0, take).map((r) => ({ ...r, featured: isFeatured(r.owner) })) as SpaceCard[];
+}
