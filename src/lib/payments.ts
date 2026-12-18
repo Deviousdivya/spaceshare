@@ -2,6 +2,7 @@ import "server-only";
 import Stripe from "stripe";
 import { db } from "./db";
 import { PREMIUM_PRICE_CENTS, siteUrl } from "./constants";
+import { notifyBookingConfirmed } from "./notifications";
 
 /**
  * Payment provider abstraction.
@@ -76,10 +77,12 @@ export async function startBookingCheckout(booking: {
 
 /** Idempotent: safe to call from both the webhook and the sandbox checkout. */
 export async function confirmBookingPayment(bookingId: string, providerRef?: string) {
-  return db.$transaction(async (tx) => {
+  let newlyConfirmed = false;
+  const result = await db.$transaction(async (tx) => {
     const booking = await tx.booking.findUnique({ where: { id: bookingId } });
     if (!booking) throw new Error("Booking not found");
     if (booking.status === "CONFIRMED" || booking.status === "COMPLETED") return booking;
+    newlyConfirmed = true;
     if (booking.status !== "PENDING_PAYMENT") throw new Error(`Booking is ${booking.status.toLowerCase()} and can no longer be paid`);
 
     await tx.payment.updateMany({
@@ -91,6 +94,8 @@ export async function confirmBookingPayment(bookingId: string, providerRef?: str
       data: { status: "CONFIRMED", paidAt: new Date(), expiresAt: null },
     });
   });
+  if (newlyConfirmed) await notifyBookingConfirmed(bookingId).catch(() => undefined);
+  return result;
 }
 
 export async function startPremiumCheckout(user: { id: string; email: string }): Promise<CheckoutResult> {
