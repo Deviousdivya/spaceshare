@@ -7,6 +7,7 @@ import { computeQuote } from "./pricing";
 import { PENDING_HOLD_MINUTES, UNIT_LABEL } from "./constants";
 import { randomCode } from "./utils";
 import { stripe } from "./payments";
+import { notifyBookingCancelled, sendDueReminders } from "./notifications";
 
 export class BookingError extends Error {}
 
@@ -172,6 +173,7 @@ export async function cancelBooking(bookingId: string, actorId: string) {
       });
     }
   });
+  await notifyBookingCancelled(bookingId, refund).catch(() => undefined);
   return refund;
 }
 
@@ -182,5 +184,6 @@ export async function runMaintenance() {
     where: { status: "CONFIRMED", endAt: { lt: new Date() } },
     data: { status: "COMPLETED" },
   });
-  return { expired, completed };
+  const reminded = await sendDueReminders().catch(() => 0);
+  return { expired, completed, reminded };
 }
