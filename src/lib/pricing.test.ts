@@ -9,18 +9,21 @@ describe("computeQuote", () => {
     const q = computeQuote(rates, "HOUR", 3, "FREE");
     expect(q.subtotalCents).toBe(15000);
     expect(q.renterFeeCents).toBe(1200);
-    expect(q.totalCents).toBe(16200);
+    expect(q.renterGstCents).toBe(216);
+    expect(q.totalCents).toBe(16416);
     expect(q.ownerCommissionCents).toBe(1800);
-    expect(q.ownerPayoutCents).toBe(13200);
+    expect(q.commissionGstCents).toBe(324);
+    expect(q.ownerPayoutCents).toBe(12876);
   });
   it("gives premium owners a lower commission", () => {
     const q = computeQuote(rates, "DAY", 2, "PREMIUM");
     expect(q.ownerCommissionCents).toBe(3000);
-    expect(q.ownerPayoutCents).toBe(57000);
+    expect(q.commissionGstCents).toBe(540);
+    expect(q.ownerPayoutCents).toBe(56460);
   });
-  it("platform revenue = renter fee + owner commission", () => {
+  it("everything the renter pays beyond the payout is platform fee plus GST", () => {
     const q = computeQuote(rates, "HOUR", 7, "FREE");
-    expect(q.totalCents - q.ownerPayoutCents).toBe(q.renterFeeCents + q.ownerCommissionCents);
+    expect(q.totalCents - q.ownerPayoutCents).toBe(q.renterFeeCents + q.renterGstCents + q.ownerCommissionCents + q.commissionGstCents);
   });
   it("rejects unsupported units and bad quantities", () => {
     expect(() => computeQuote(rates, "MONTH", 1, "FREE")).toThrow();
