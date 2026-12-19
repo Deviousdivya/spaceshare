@@ -3,6 +3,7 @@
 import L from "leaflet";
 import Link from "next/link";
 import { useEffect } from "react";
+import { INDIA_BOUNDS, INDIA_CENTER } from "@/lib/india";
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 
 type Pin = { id: string; slug: string; title: string; lat: number; lng: number; price?: string };
@@ -28,8 +29,10 @@ function Fit({ pins, center }: { pins: Pin[]; center?: [number, number] }) {
 export default function SpacesMap({ pins, height = 520, interactive = true, center }: { pins: Pin[]; height?: number; interactive?: boolean; center?: [number, number] }) {
   return (
     <MapContainer
-      center={center ?? [39.5, -98.35]}
-      zoom={4}
+      center={center ?? INDIA_CENTER}
+      zoom={5}
+      minZoom={4}
+      maxBounds={[[INDIA_BOUNDS.minLat - 4, INDIA_BOUNDS.minLng - 8], [INDIA_BOUNDS.maxLat + 4, INDIA_BOUNDS.maxLng + 8]]}
       scrollWheelZoom={interactive}
       dragging={interactive}
       style={{ height, width: "100%", borderRadius: "1rem" }}
