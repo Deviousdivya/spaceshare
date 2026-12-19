@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { bookingSchema, reviewSchema, signupSchema, spaceSchema } from "./validation";
+import { bookingSchema, profileSchema, reviewSchema, signupSchema, spaceSchema } from "./validation";
 
 const validSpace = {
   title: "Bright boardroom in Midtown",
   description: "A bright, quiet meeting room with a large display, fast Wi-Fi and plenty of natural light.",
   category: "MEETING_ROOM",
-  address: "123 Main St",
-  city: "New York",
-  region: "NY",
-  country: "us",
-  lat: "40.7",
-  lng: "-74.0",
+  address: "14, MG Road, Indiranagar",
+  city: "Bengaluru",
+  region: "Karnataka",
+  pincode: "560038",
+  country: "IN",
+  lat: "12.97",
+  lng: "77.64",
   capacity: "10",
   areaSqft: "",
   amenities: ["Wi-Fi"],
@@ -26,7 +27,8 @@ describe("spaceSchema", () => {
     const r = spaceSchema.parse(validSpace);
     expect(r.hourlyRateCents).toBe(4500);
     expect(r.dailyRateCents).toBeNull();
-    expect(r.country).toBe("US");
+    expect(r.country).toBe("IN");
+    expect(r.pincode).toBe("560038");
     expect(r.areaSqft).toBeNull();
     expect(r.minHours).toBe(2);
   });
@@ -38,9 +40,28 @@ describe("spaceSchema", () => {
     expect(spaceSchema.safeParse({ ...validSpace, images: [] }).success).toBe(false);
     expect(spaceSchema.safeParse({ ...validSpace, amenities: ["Hot tub"] }).success).toBe(false);
   });
-  it("rejects out-of-range coordinates", () => {
+  it("rejects out-of-range coordinates and locations outside India", () => {
     expect(spaceSchema.safeParse({ ...validSpace, lat: "95" }).success).toBe(false);
     expect(spaceSchema.safeParse({ ...validSpace, lng: "-181" }).success).toBe(false);
+    expect(spaceSchema.safeParse({ ...validSpace, lat: "40.7", lng: "-74.0" }).success).toBe(false);
+  });
+  it("validates Indian PIN codes and states", () => {
+    expect(spaceSchema.safeParse({ ...validSpace, pincode: "056038" }).success).toBe(false);
+    expect(spaceSchema.safeParse({ ...validSpace, pincode: "5600" }).success).toBe(false);
+    expect(spaceSchema.safeParse({ ...validSpace, region: "Texas" }).success).toBe(false);
+  });
+  it("enforces a ₹50 minimum price", () => {
+    expect(spaceSchema.safeParse({ ...validSpace, hourlyRateCents: "20" }).success).toBe(false);
+  });
+});
+
+describe("profileSchema", () => {
+  it("accepts Indian mobile numbers and GSTINs", () => {
+    const r = profileSchema.parse({ name: "Asha Rao", phone: "+91 98765 43210".replace(/ /g, ""), gstin: "29abcde1234f1z5" });
+    expect(r.gstin).toBe("29ABCDE1234F1Z5");
+    expect(profileSchema.safeParse({ name: "Asha Rao", phone: "12345" }).success).toBe(false);
+    expect(profileSchema.safeParse({ name: "Asha Rao", gstin: "NOTAGSTIN" }).success).toBe(false);
+    expect(profileSchema.parse({ name: "Asha Rao", phone: "", gstin: "" }).phone).toBeNull();
   });
 });
 
