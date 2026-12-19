@@ -1,10 +1,29 @@
 import { z } from "zod";
 import { AMENITIES } from "./constants";
+import { GSTIN_REGEX, IN_MOBILE_REGEX, PIN_REGEX, STATES, isInIndia } from "./india";
 
 export const signupSchema = z.object({
   name: z.string().trim().min(2, "Enter your full name").max(80),
   email: z.string().trim().toLowerCase().email("Enter a valid email"),
   password: z.string().min(8, "Use at least 8 characters").max(100),
+});
+
+export const profileSchema = z.object({
+  name: z.string().trim().min(2, "Enter your full name").max(80),
+  phone: z
+    .string()
+    .trim()
+    .optional()
+    .refine((v) => !v || IN_MOBILE_REGEX.test(v), "Enter a valid Indian mobile number")
+    .transform((v) => v || null),
+  gstin: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .optional()
+    .refine((v) => !v || GSTIN_REGEX.test(v), "Enter a valid 15-character GSTIN")
+    .transform((v) => v || null),
+  bio: z.string().trim().max(400).optional().transform((v) => v || null),
 });
 
 export const loginSchema = z.object({
@@ -13,7 +32,7 @@ export const loginSchema = z.object({
 });
 
 const dollars = z
-  .union([z.literal(""), z.coerce.number().min(1, "Minimum $1").max(100000)])
+  .union([z.literal(""), z.coerce.number().min(50, "Minimum ₹50").max(10_000_000, "That looks too high")])
   .transform((v) => (v === "" ? null : Math.round(Number(v) * 100)));
 
 export const spaceSchema = z
@@ -23,8 +42,9 @@ export const spaceSchema = z
     category: z.enum(["MEETING_ROOM", "KITCHEN", "STUDIO", "STORAGE", "WAREHOUSE", "OFFICE", "EVENT_SPACE", "WORKSHOP"]),
     address: z.string().trim().min(5).max(160),
     city: z.string().trim().min(2).max(80),
-    region: z.string().trim().min(2).max(80),
-    country: z.string().trim().length(2).toUpperCase().default("US"),
+    region: z.enum(STATES, { message: "Choose a state or union territory" }),
+    pincode: z.string().trim().regex(PIN_REGEX, "Enter a valid 6-digit PIN code"),
+    country: z.literal("IN").default("IN"),
     lat: z.coerce.number().min(-90).max(90),
     lng: z.coerce.number().min(-180).max(180),
     capacity: z.coerce.number().int().min(1).max(5000),
@@ -37,6 +57,7 @@ export const spaceSchema = z
     monthlyRateCents: dollars,
     minHours: z.coerce.number().int().min(1).max(12).default(1),
   })
+  .refine((v) => isInIndia(v.lat, v.lng), { message: "Location must be within India", path: ["lat"] })
   .refine((v) => v.hourlyRateCents || v.dailyRateCents || v.monthlyRateCents, {
     message: "Set at least one price (hourly, daily or monthly)",
     path: ["hourlyRateCents"],
