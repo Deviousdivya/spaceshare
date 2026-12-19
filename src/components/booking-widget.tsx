@@ -156,13 +156,14 @@ export function BookingWidget({
         <dl className="space-y-2 border-t border-slate-100 pt-4 text-sm">
           <div className="flex justify-between"><dt>{formatMoney(quote.unitPriceCents, currency)} × {quantity} {quantity === 1 ? UNIT_LABEL[unit].singular : UNIT_LABEL[unit].plural}</dt><dd>{formatMoney(quote.subtotalCents, currency)}</dd></div>
           <div className="flex justify-between"><dt>Service fee</dt><dd>{formatMoney(quote.renterFeeCents, currency)}</dd></div>
+          <div className="flex justify-between"><dt>GST (18% on service fee)</dt><dd>{formatMoney(quote.renterGstCents, currency)}</dd></div>
           <div className="flex justify-between border-t border-slate-100 pt-2 text-base font-bold text-ink"><dt>Total</dt><dd>{formatMoney(quote.totalCents, currency)}</dd></div>
         </dl>
       )}
 
       {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       <button className="btn-primary w-full" disabled={!ready || busy} onClick={submit}>
-        {busy ? "Reserving…" : date ? "Reserve & continue to payment" : "Select a date"}
+        {busy ? "Reserving…" : date ? "Reserve & pay securely" : "Select a date"}
       </button>
       <p className="text-center text-xs text-slate-500">You won&apos;t be charged until checkout. Free cancellation up to 24 hours before start.</p>
     </div>

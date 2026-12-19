@@ -26,6 +26,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ code:
           <div className="flex justify-between"><dt className="text-slate-500">When</dt><dd>{formatVenueDateTime(b.startAt)}</dd></div>
           <div className="flex justify-between"><dt className="text-slate-500">Rental</dt><dd>{formatMoney(b.subtotalCents, b.currency)}</dd></div>
           <div className="flex justify-between"><dt className="text-slate-500">Service fee</dt><dd>{formatMoney(b.renterFeeCents, b.currency)}</dd></div>
+          <div className="flex justify-between"><dt className="text-slate-500">GST on service fee (18%)</dt><dd>{formatMoney(b.renterGstCents, b.currency)}</dd></div>
           <div className="flex justify-between border-t pt-3 text-lg font-bold text-ink"><dt>Total due</dt><dd>{formatMoney(b.totalCents, b.currency)}</dd></div>
         </dl>
         <form action={payBookingSandboxAction.bind(null, code)}>
