@@ -6,7 +6,7 @@ import { computeRange, validateBooking, type Schedule } from "./booking-rules";
 import { computeQuote } from "./pricing";
 import { PENDING_HOLD_MINUTES, UNIT_LABEL } from "./constants";
 import { randomCode } from "./utils";
-import { stripe } from "./payments";
+import { refundPayment } from "./razorpay";
 import { notifyBookingCancelled, sendDueReminders } from "./notifications";
 
 export class BookingError extends Error {}
@@ -153,8 +153,8 @@ export async function cancelBooking(bookingId: string, actorId: string) {
   const refund = wasPaid && (isOwner || booking.startAt.getTime() - Date.now() > 24 * 3600 * 1000) ? booking.totalCents : 0;
 
   const paid = refund > 0 ? await db.payment.findFirst({ where: { bookingId, kind: "BOOKING", status: "SUCCEEDED" } }) : null;
-  if (paid?.provider === "stripe" && paid.providerRef?.startsWith("pi_")) {
-    await stripe().refunds.create({ payment_intent: paid.providerRef, amount: refund });
+  if (paid?.provider === "razorpay" && paid.providerRef?.startsWith("pay_")) {
+    await refundPayment(paid.providerRef, refund, { bookingId, reason: isOwner ? "host_cancelled" : "renter_cancelled" });
   }
 
   await db.$transaction(async (tx) => {

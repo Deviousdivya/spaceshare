@@ -1,24 +1,15 @@
 import "server-only";
-import Stripe from "stripe";
 import { db } from "./db";
-import { PREMIUM_PRICE_CENTS, siteUrl } from "./constants";
+import { PREMIUM_PERIOD_DAYS, PREMIUM_PRICE_CENTS } from "./constants";
 import { notifyBookingConfirmed } from "./notifications";
+import { createOrder, razorpayConfigured } from "./razorpay";
 
 /**
  * Payment provider abstraction.
- *  - "stripe": real Stripe Checkout, used whenever STRIPE_SECRET_KEY is configured.
- *  - "sandbox": built-in test checkout (no real money moves), used otherwise so the whole
- *    flow stays exercisable in development and previews.
+ *  - "razorpay": real UPI / card / net banking payments, used whenever RAZORPAY_KEY_ID + RAZORPAY_KEY_SECRET are set.
+ *  - "sandbox": built-in test checkout (no real money moves), used otherwise so the whole flow stays exercisable.
  */
-export const paymentMode = () => (process.env.STRIPE_SECRET_KEY ? ("stripe" as const) : ("sandbox" as const));
-
-let stripeClient: Stripe | null = null;
-export function stripe() {
-  if (!process.env.STRIPE_SECRET_KEY) throw new Error("Stripe is not configured");
-  return (stripeClient ??= new Stripe(process.env.STRIPE_SECRET_KEY));
-}
-
-type CheckoutResult = { url: string };
+export const paymentMode = () => (razorpayConfigured() ? ("razorpay" as const) : ("sandbox" as const));
 
 export async function startBookingCheckout(booking: {
   id: string;
@@ -27,40 +18,9 @@ export async function startBookingCheckout(booking: {
   currency: string;
   renterId: string;
   spaceTitle: string;
-}): Promise<CheckoutResult> {
-  if (paymentMode() === "sandbox") {
-    await db.payment.create({
-      data: {
-        userId: booking.renterId,
-        bookingId: booking.id,
-        kind: "BOOKING",
-        amountCents: booking.totalCents,
-        currency: booking.currency,
-        provider: "sandbox",
-        providerRef: `sbx_${booking.code}`,
-      },
-    });
-    return { url: `/checkout/${booking.code}` };
-  }
-
-  const session = await stripe().checkout.sessions.create({
-    mode: "payment",
-    client_reference_id: booking.id,
-    metadata: { kind: "booking", bookingId: booking.id },
-    line_items: [
-      {
-        quantity: 1,
-        price_data: {
-          currency: booking.currency.toLowerCase(),
-          unit_amount: booking.totalCents,
-          product_data: { name: `${booking.spaceTitle} (${booking.code})` },
-        },
-      },
-    ],
-    expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
-    success_url: `${siteUrl()}/bookings/${booking.code}?paid=1`,
-    cancel_url: `${siteUrl()}/bookings/${booking.code}`,
-  });
+}): Promise<{ url: string }> {
+  const mode = paymentMode();
+  const order = mode === "razorpay" ? await createOrder(booking.totalCents, booking.code, { kind: "booking", bookingId: booking.id, code: booking.code }) : null;
   await db.payment.create({
     data: {
       userId: booking.renterId,
@@ -68,75 +28,64 @@ export async function startBookingCheckout(booking: {
       kind: "BOOKING",
       amountCents: booking.totalCents,
       currency: booking.currency,
-      provider: "stripe",
-      providerRef: session.id,
+      provider: mode,
+      providerRef: order?.id ?? `sbx_${booking.code}`,
     },
   });
-  return { url: session.url! };
+  return { url: `/checkout/${booking.code}` };
 }
 
-/** Idempotent: safe to call from both the webhook and the sandbox checkout. */
-export async function confirmBookingPayment(bookingId: string, providerRef?: string) {
+/** Marks the booking paid. Idempotent: safe to call from the checkout verifier, the webhook and the sandbox. */
+export async function confirmBookingPayment(bookingId: string, providerPaymentId?: string) {
   let newlyConfirmed = false;
   const result = await db.$transaction(async (tx) => {
     const booking = await tx.booking.findUnique({ where: { id: bookingId } });
     if (!booking) throw new Error("Booking not found");
     if (booking.status === "CONFIRMED" || booking.status === "COMPLETED") return booking;
-    newlyConfirmed = true;
     if (booking.status !== "PENDING_PAYMENT") throw new Error(`Booking is ${booking.status.toLowerCase()} and can no longer be paid`);
+    newlyConfirmed = true;
 
-    await tx.payment.updateMany({
-      where: { bookingId, kind: "BOOKING", status: "PENDING" },
-      data: { status: "SUCCEEDED", ...(providerRef ? { providerRef } : {}) },
-    });
-    return tx.booking.update({
-      where: { id: bookingId },
-      data: { status: "CONFIRMED", paidAt: new Date(), expiresAt: null },
-    });
+    const pending = await tx.payment.findFirst({ where: { bookingId, kind: "BOOKING", status: "PENDING" }, orderBy: { createdAt: "desc" } });
+    if (pending) {
+      await tx.payment.update({
+        where: { id: pending.id },
+        // Keep the order id in `receipt-like` form by appending the payment id so refunds can find it.
+        data: { status: "SUCCEEDED", ...(providerPaymentId ? { providerRef: providerPaymentId } : {}) },
+      });
+    }
+    return tx.booking.update({ where: { id: bookingId }, data: { status: "CONFIRMED", paidAt: new Date(), expiresAt: null } });
   });
   if (newlyConfirmed) await notifyBookingConfirmed(bookingId).catch(() => undefined);
   return result;
 }
 
-export async function startPremiumCheckout(user: { id: string; email: string }): Promise<CheckoutResult> {
-  if (paymentMode() === "sandbox" || !process.env.STRIPE_PREMIUM_PRICE_ID) {
-    return { url: "/checkout/premium" };
-  }
-  const session = await stripe().checkout.sessions.create({
-    mode: "subscription",
-    client_reference_id: user.id,
-    customer_email: user.email,
-    metadata: { kind: "premium", userId: user.id },
-    subscription_data: { metadata: { kind: "premium", userId: user.id } },
-    line_items: [{ price: process.env.STRIPE_PREMIUM_PRICE_ID, quantity: 1 }],
-    success_url: `${siteUrl()}/dashboard/subscription?upgraded=1`,
-    cancel_url: `${siteUrl()}/dashboard/subscription`,
+/** Creates the Premium purchase (one Razorpay order, 30 days of Premium). Returns the order to render in checkout. */
+export async function createPremiumOrder(user: { id: string }) {
+  if (paymentMode() !== "razorpay") return null;
+  const order = await createOrder(PREMIUM_PRICE_CENTS, `prem_${user.id.slice(-12)}_${Date.now().toString(36)}`, { kind: "premium", userId: user.id });
+  await db.payment.create({
+    data: { userId: user.id, kind: "SUBSCRIPTION", status: "PENDING", amountCents: PREMIUM_PRICE_CENTS, provider: "razorpay", providerRef: order.id },
   });
-  return { url: session.url! };
+  return order;
 }
 
-export async function activatePremium(userId: string, opts: { provider: string; providerRef?: string; periodEnd?: Date }) {
-  const currentPeriodEnd = opts.periodEnd ?? new Date(Date.now() + 30 * 24 * 3600 * 1000);
-  await db.$transaction([
-    db.subscription.upsert({
+export async function activatePremium(userId: string, opts: { provider: string; providerRef?: string; orderId?: string }) {
+  const currentPeriodEnd = new Date(Date.now() + PREMIUM_PERIOD_DAYS * 24 * 3600 * 1000);
+  await db.$transaction(async (tx) => {
+    await tx.subscription.upsert({
       where: { userId },
       create: { userId, plan: "PREMIUM", status: "active", provider: opts.provider, providerRef: opts.providerRef, currentPeriodEnd },
       update: { plan: "PREMIUM", status: "active", provider: opts.provider, providerRef: opts.providerRef, currentPeriodEnd },
-    }),
-    db.payment.create({
-      data: {
-        userId,
-        kind: "SUBSCRIPTION",
-        status: "SUCCEEDED",
-        amountCents: PREMIUM_PRICE_CENTS,
-        provider: opts.provider,
-        providerRef: opts.providerRef,
-      },
-    }),
-  ]);
+    });
+    const pending = opts.orderId ? await tx.payment.findFirst({ where: { userId, providerRef: opts.orderId, status: "PENDING" } }) : null;
+    if (pending) await tx.payment.update({ where: { id: pending.id }, data: { status: "SUCCEEDED", providerRef: opts.providerRef ?? pending.providerRef } });
+    else if (!opts.orderId) {
+      await tx.payment.create({ data: { userId, kind: "SUBSCRIPTION", status: "SUCCEEDED", amountCents: PREMIUM_PRICE_CENTS, provider: opts.provider, providerRef: opts.providerRef } });
+    }
+  });
 }
 
 export async function cancelPremium(userId: string) {
-  // Keep premium until the paid period ends; the plan check in planOf() handles expiry.
+  // Premium stays active until the paid period ends; planOf() handles expiry. Purchases are one-off, so this stops renewal reminders.
   await db.subscription.updateMany({ where: { userId }, data: { status: "canceled" } });
 }
