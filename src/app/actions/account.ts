@@ -5,13 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { destroySession, hashPassword, requireUser, verifyPassword } from "@/lib/auth";
+import { profileSchema } from "@/lib/validation";
 import type { FormState } from "./auth";
-
-const profileSchema = z.object({
-  name: z.string().trim().min(2, "Enter your full name").max(80),
-  phone: z.string().trim().max(30).optional().transform((v) => v || null),
-  bio: z.string().trim().max(400).optional().transform((v) => v || null),
-});
 
 const passwordSchema = z.object({
   current: z.string().min(1, "Enter your current password"),
