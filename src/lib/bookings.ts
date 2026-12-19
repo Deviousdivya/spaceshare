@@ -86,7 +86,8 @@ export async function createBooking(input: CreateBookingInput) {
   const agreement = buildAgreement({
     code,
     spaceTitle: space.title,
-    address: `${space.address}, ${space.city}, ${space.region}`,
+    address: `${space.address}, ${space.city}, ${space.region}${space.pincode ? " " + space.pincode : ""}`,
+    city: space.city,
     ownerName: space.owner.name,
     renterName: renter.name,
     startAt: range.start,
