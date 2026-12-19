@@ -48,7 +48,10 @@ export default async function SpacePage({ params }: Props) {
     description: space.description,
     image: space.images,
     url: `${siteUrl()}/spaces/${space.slug}`,
-    address: { "@type": "PostalAddress", streetAddress: space.address, addressLocality: space.city, addressRegion: space.region, addressCountry: space.country },
+    address: { "@type": "PostalAddress", streetAddress: space.address, addressLocality: space.city, addressRegion: space.region, postalCode: space.pincode ?? undefined, addressCountry: "IN" },
+    currenciesAccepted: "INR",
+    paymentAccepted: "UPI, Credit Card, Debit Card, Net Banking",
+    areaServed: { "@type": "Country", name: "India" },
     geo: { "@type": "GeoCoordinates", latitude: space.lat, longitude: space.lng },
     ...(space.ratingCount > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: space.ratingAvg, reviewCount: space.ratingCount } } : {}),
     priceRange: [space.hourlyRateCents, space.dailyRateCents, space.monthlyRateCents].filter(Boolean).map((c) => formatMoney(c!)).join(" – "),
@@ -79,7 +82,7 @@ export default async function SpacePage({ params }: Props) {
       <div className="flex items-start justify-between gap-4"><h1 className="text-3xl font-bold sm:text-4xl">{space.title}</h1><FavoriteButton spaceId={space.id} className="shrink-0 border border-slate-200" /></div>
       <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
         {space.ratingCount > 0 && <span className="inline-flex items-center gap-1 font-medium text-ink"><Star size={15} className="fill-amber-400 text-amber-400" />{space.ratingAvg.toFixed(1)} ({space.ratingCount} review{space.ratingCount > 1 ? "s" : ""})</span>}
-        <span className="inline-flex items-center gap-1"><MapPin size={15} />{space.address}, {space.city}, {space.region}</span>
+        <span className="inline-flex items-center gap-1"><MapPin size={15} />{space.address}, {space.city}, {space.region}{space.pincode ? ` ${space.pincode}` : ""}</span>
         <span className="chip">{cat.label}</span>
         {premium && <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900"><Crown size={12} />Premium host</span>}
       </p>
