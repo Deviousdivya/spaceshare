@@ -16,16 +16,16 @@ const validSpace = {
   areaSqft: "",
   amenities: ["Wi-Fi"],
   images: ["https://images.unsplash.com/photo-1"],
-  hourlyRateCents: "45",
+  hourlyRateCents: "450",
   dailyRateCents: "",
   monthlyRateCents: "",
   minHours: "2",
 };
 
 describe("spaceSchema", () => {
-  it("converts dollar inputs to cents and normalises fields", () => {
+  it("converts rupee inputs to paise and normalises fields", () => {
     const r = spaceSchema.parse(validSpace);
-    expect(r.hourlyRateCents).toBe(4500);
+    expect(r.hourlyRateCents).toBe(45000);
     expect(r.dailyRateCents).toBeNull();
     expect(r.country).toBe("IN");
     expect(r.pincode).toBe("560038");
