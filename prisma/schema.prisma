@@ -75,6 +75,7 @@ model User {
   passwordHash String
   role         Role     @default(USER)
   phone        String?
+  gstin        String?
   bio          String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -113,7 +114,8 @@ model Space {
   address String
   city    String
   region  String
-  country String @default("US")
+  country String @default("IN")
+  pincode String?
   lat     Float
   lng     Float
 
@@ -127,7 +129,7 @@ model Space {
   dailyRateCents   Int?
   monthlyRateCents Int?
   minHours         Int      @default(1)
-  currency         String   @default("USD")
+  currency         String   @default("INR")
 
   ratingAvg   Float @default(0)
   ratingCount Int   @default(0)
@@ -187,8 +189,10 @@ model Booking {
   renterFeeCents      Int
   totalCents          Int
   ownerCommissionCents Int
+  renterGstCents      Int @default(0)
+  commissionGstCents  Int @default(0)
   ownerPayoutCents    Int
-  currency            String @default("USD")
+  currency            String @default("INR")
 
   status    BookingStatus @default(PENDING_PAYMENT)
   expiresAt DateTime?
@@ -252,7 +256,7 @@ model Payment {
   kind        PaymentKind
   status      PaymentStatus @default(PENDING)
   amountCents Int
-  currency    String        @default("USD")
+  currency    String        @default("INR")
   provider    String
   providerRef String?
   createdAt   DateTime      @default(now())
