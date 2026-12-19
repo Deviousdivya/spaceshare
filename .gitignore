@@ -11,3 +11,4 @@ coverage
 
 .vercel
 .env*
+e2e-failure.png
