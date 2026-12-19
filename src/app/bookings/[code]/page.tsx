@@ -55,11 +55,13 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
             {isRenter ? (
               <>
                 <div className="flex justify-between"><dt className="text-slate-500">Service fee</dt><dd>{formatMoney(b.renterFeeCents, b.currency)}</dd></div>
+                <div className="flex justify-between"><dt className="text-slate-500">GST on service fee</dt><dd>{formatMoney(b.renterGstCents, b.currency)}</dd></div>
                 <div className="flex justify-between border-t pt-2 text-base font-bold text-ink"><dt>Total</dt><dd>{formatMoney(b.totalCents, b.currency)}</dd></div>
               </>
             ) : (
               <>
                 <div className="flex justify-between"><dt className="text-slate-500">Platform commission</dt><dd>−{formatMoney(b.ownerCommissionCents, b.currency)}</dd></div>
+                <div className="flex justify-between"><dt className="text-slate-500">GST on commission</dt><dd>−{formatMoney(b.commissionGstCents, b.currency)}</dd></div>
                 <div className="flex justify-between border-t pt-2 text-base font-bold text-ink"><dt>Your payout</dt><dd>{formatMoney(b.ownerPayoutCents, b.currency)}</dd></div>
               </>
             )}
