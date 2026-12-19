@@ -8,7 +8,7 @@ export function Footer() {
       <div className="container-page grid gap-10 py-14 md:grid-cols-4">
         <div className="md:col-span-1">
           <Logo />
-          <p className="mt-3 max-w-xs text-sm text-slate-600">India's marketplace for unused business space — rent by the hour, day or month. Made in India 🇮🇳</p>
+          <p className="mt-3 max-w-xs text-sm text-slate-600">India&rsquo;s marketplace for unused business space — rent by the hour, day or month. Made in India 🇮🇳</p>
         </div>
         <div>
           <h3 className="text-sm font-semibold">Browse</h3>
