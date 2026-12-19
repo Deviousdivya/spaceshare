@@ -5,14 +5,15 @@ import { changePasswordAction, deleteAccountAction, updateProfileAction } from "
 
 const Err = ({ m }: { m?: string }) => (m ? <p className="mt-1 text-xs text-red-600">{m}</p> : null);
 
-export function ProfileForm({ user }: { user: { name: string; email: string; phone: string | null; bio: string | null } }) {
+export function ProfileForm({ user }: { user: { name: string; email: string; phone: string | null; gstin: string | null; bio: string | null } }) {
   const [s, action, pending] = useActionState(updateProfileAction, undefined);
   return (
     <form action={action} className="card space-y-4 p-6">
       <h2 className="text-lg font-semibold">Profile</h2>
       <div><label className="label" htmlFor="name">Full name</label><input id="name" name="name" className="input" defaultValue={user.name} required /><Err m={s?.fieldErrors?.name?.[0]} /></div>
       <div><label className="label" htmlFor="email">Email</label><input id="email" className="input bg-slate-50" value={user.email} disabled /></div>
-      <div><label className="label" htmlFor="phone">Phone</label><input id="phone" name="phone" className="input" defaultValue={user.phone ?? ""} /></div>
+      <div><label className="label" htmlFor="phone">Mobile number</label><input id="phone" name="phone" inputMode="tel" placeholder="+91 98765 43210" className="input" defaultValue={user.phone ?? ""} /><Err m={s?.fieldErrors?.phone?.[0]} /></div>
+      <div><label className="label" htmlFor="gstin">GSTIN <span className="font-normal text-slate-400">(optional, for hosts registered under GST)</span></label><input id="gstin" name="gstin" maxLength={15} className="input uppercase" defaultValue={user.gstin ?? ""} /><Err m={s?.fieldErrors?.gstin?.[0]} /></div>
       <div><label className="label" htmlFor="bio">About you (shown to renters on your listings)</label><textarea id="bio" name="bio" rows={3} className="input" defaultValue={user.bio ?? ""} /></div>
       {s?.ok && <p role="status" className="text-sm text-emerald-700">Profile saved.</p>}
       <button className="btn-primary" disabled={pending}>{pending ? "Saving…" : "Save profile"}</button>
