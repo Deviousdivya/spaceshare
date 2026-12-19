@@ -16,7 +16,8 @@
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
     "vercel-build": "node scripts/vercel-build.mjs",
-    "admin:grant": "tsx scripts/make-admin.ts"
+    "admin:grant": "tsx scripts/make-admin.ts",
+    "test:e2e": "node e2e/smoke.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
@@ -42,6 +43,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.31",
+    "playwright-core": "^1.66.1",
     "postcss": "^8.5.35",
     "prisma": "^6.19.3",
     "tailwindcss": "^4.3.5",
