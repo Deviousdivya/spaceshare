@@ -33,7 +33,7 @@ export function AvailabilityCalendar({
 
   const first = new Date(Date.UTC(cursor.y, cursor.m, 1));
   const total = new Date(Date.UTC(cursor.y, cursor.m + 1, 0)).getUTCDate();
-  const label = first.toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  const label = first.toLocaleString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
   const cells = [...Array(first.getUTCDay()).fill(null), ...Array.from({ length: total }, (_, i) => i + 1)];
   const step = (d: number) => setCursor((c) => { const n = new Date(Date.UTC(c.y, c.m + d, 1)); return { y: n.getUTCFullYear(), m: n.getUTCMonth() }; });
 
