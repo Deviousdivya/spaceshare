@@ -66,6 +66,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
               </>
             )}
           </dl>
+          {isRenter && b.paidAt && <Link href={`/invoices/${b.code}`} className="btn-secondary mt-4 w-full">View GST invoice</Link>}
           {isRenter && b.status === "PENDING_PAYMENT" && <Link href={`/checkout/${b.code}`} className="btn-primary mt-4 w-full">Complete payment</Link>}
         </section>
       </div>
