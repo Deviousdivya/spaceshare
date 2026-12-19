@@ -9,5 +9,5 @@ Please report suspected vulnerabilities privately through GitHub's **Security â†
 - All input is validated with Zod; database access goes through Prisma (parameterised queries).
 - Double-booking is prevented by a PostgreSQL exclusion constraint, not just application code.
 - Strict security headers (CSP, HSTS, X-Frame-Options, Referrer-Policy) are set in `next.config.mjs`.
-- Payment webhooks verify Stripe signatures; card data never touches this server.
+- Razorpay checkout results and webhooks are verified with HMAC-SHA256 signatures (constant-time comparison); UPI, card and bank details never touch this server. Late payments for expired holds are refunded automatically.
 - CSV exports neutralise spreadsheet formula injection.

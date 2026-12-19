@@ -8,7 +8,8 @@
 | `AUTH_SECRET` | ≥32 random chars; signs session cookies |
 | `NEXT_PUBLIC_SITE_URL` | Canonical origin for SEO, sitemap and Stripe redirects |
 | `CRON_SECRET` | Authorises `/api/cron/maintenance` |
-| `STRIPE_*` | Enable live payments (otherwise sandbox checkout) |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Enable live UPI/card/net banking payments (otherwise sandbox checkout) |
+| `PLATFORM_GSTIN`, `COMPANY_*`, `GRIEVANCE_OFFICER_*`, `SUPPORT_EMAIL` | Operator details on invoices and legal pages |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Enable transactional email |
 | `NEXT_PUBLIC_DEMO_MODE` | Shows demo credentials on the login page |
 
@@ -25,4 +26,6 @@ Redeploy the previous Vercel deployment (instant). Migrations are additive; if a
 ## Operations
 - Daily cron (`vercel.json`) expires stale payment holds, completes finished bookings and sends 24h reminders.
 - Promote an admin: `npm run admin:grant -- user@example.com`; admin dashboard at `/admin`.
-- Go-live payments: set Stripe keys, add a webhook to `/api/webhooks/stripe` (`checkout.session.completed`, `checkout.session.expired`, `customer.subscription.deleted`).
+- Go-live payments: complete Razorpay KYC, set the three Razorpay variables, and add a webhook to `/api/webhooks/razorpay` for `payment.captured` and `order.paid` using the same secret as `RAZORPAY_WEBHOOK_SECRET`.
+- Premium is a one-off 30-day purchase (₹999 + GST). Auto-renewing mandates would use Razorpay Subscriptions/e-mandate.
+- Owner payouts are recorded per booking; automate with RazorpayX / Route once the business is onboarded.

@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { activatePremium, cancelPremium, confirmBookingPayment, paymentMode } from "@/lib/payments";
 
-/** Sandbox-only: completes a test payment. Never available when real Stripe is configured. */
+/** Sandbox-only: completes a test payment. Never available when Razorpay is configured. */
 export async function payBookingSandboxAction(code: string) {
   const user = await requireUser(`/checkout/${code}`);
   if (paymentMode() !== "sandbox") throw new Error("Sandbox payments are disabled");

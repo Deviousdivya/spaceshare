@@ -15,8 +15,8 @@ Owners list spare space and earn from it. Renters discover space near them, chec
 | Booking | Hourly, daily and monthly bookings; 15-minute payment hold; **double-booking is impossible** (Postgres exclusion constraint + validation) |
 | Discovery | Full-text-style search, category/city landing pages, price/capacity filters, **location-based search** (bounding box + Haversine) with "near me" and an OpenStreetMap map |
 | Agreements | A rental agreement is generated for every booking, hashed (SHA-256) and e-signed by renter and owner |
-| Payments | Stripe Checkout + webhooks when keys are set; otherwise a clearly-labelled sandbox checkout. Refund policy: full refund >24h before start |
-| Revenue | Renters pay an 8% service fee; owners pay 12% commission (5% on **Premium**, $29/mo) → premium owners also get priority placement |
+| Payments | Razorpay (UPI, cards, net banking, wallets) with signature-verified checkout + webhooks when keys are set; otherwise a clearly-labelled sandbox checkout. Refund policy: full refund >24h before start |
+| Revenue | All prices in ₹. Renters pay an 8% service fee; owners pay 12% commission (5% on **Premium**, ₹999/mo); 18% GST on both platform fees. Premium owners also get priority placement |
 | Management | Saved spaces, renter trips, host bookings, earnings chart, payment history, reviews & ratings |
 | Email | Booking confirmations, cancellations and 24h reminders via Resend (optional) |
 | Admin | `/admin` platform revenue and booking overview |
@@ -24,7 +24,7 @@ Owners list spare space and earn from it. Renters discover space near them, chec
 
 ## Tech stack
 
-Next.js 15 (App Router, React 19, TypeScript) · PostgreSQL · Prisma · Tailwind CSS v4 · Zod · Stripe · Leaflet/OpenStreetMap · Vitest · Docker · GitHub Actions · Vercel
+Next.js 15 (App Router, React 19, TypeScript) · PostgreSQL · Prisma · Tailwind CSS v4 · Zod · Razorpay · Leaflet/OpenStreetMap · Vitest · Docker · GitHub Actions · Vercel
 
 ## Architecture & scalability
 
@@ -52,11 +52,14 @@ npm run dev
 
 Demo logins (seed data): `renter@spaceshare.demo` or `maya@spaceshare.demo` (Premium host) — password `Passw0rd!demo`.
 
-## Payments
+## Made for India
 
-With no Stripe keys the app runs in **sandbox mode**: the checkout page is labelled *Test mode* and no money moves. To go live set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and `STRIPE_PREMIUM_PRICE_ID`, and point a Stripe webhook at `/api/webhooks/stripe` (`checkout.session.completed`, `checkout.session.expired`, `customer.subscription.deleted`).
+- **Currency & tax:** all amounts in ₹ (stored in paise, shown with lakh/crore grouping). 18% GST on the renter service fee and owner commission is itemised on every booking.
+- **Payments:** Razorpay (UPI, cards, net banking, wallets). With no keys the app runs in **sandbox mode** and says so on the checkout page.
+- **Locations:** 36 states/UTs, 12 launch cities, 6-digit PIN validation, listings must be inside India, address lookup restricted to India, India-centred maps. Times are IST.
+- **Compliance:** Indian-law rental licence with IT Act e-signature, DPDP-aligned privacy policy, grievance redressal page, optional GSTIN on profiles.
 
-> Owner payouts are **recorded** per booking (`ownerPayoutCents`) but not yet transferred automatically. Production payouts would use Stripe Connect — the natural next step.
+> Owner payouts are **recorded** per booking (`ownerPayoutCents`) but not yet transferred automatically — RazorpayX / Route is the next step once the business is onboarded.
 
 ## Production readiness
 
