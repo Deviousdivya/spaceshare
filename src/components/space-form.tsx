@@ -11,7 +11,7 @@ export type SpaceDefaults = {
   hourlyRateCents?: number | null; dailyRateCents?: number | null; monthlyRateCents?: number | null; minHours?: number;
 };
 
-const dollars = (c?: number | null) => (c ? String(c / 100) : "");
+const rupees = (c?: number | null) => (c ? String(c / 100) : "");
 
 export function SpaceForm({ action, defaults = {}, submitLabel }: { action: (s: FormState, fd: FormData) => Promise<FormState>; defaults?: SpaceDefaults; submitLabel: string }) {
   const [state, formAction, pending] = useActionState(action, undefined);
@@ -93,9 +93,9 @@ export function SpaceForm({ action, defaults = {}, submitLabel }: { action: (s: 
         <legend className="px-1 text-lg font-semibold text-ink">Pricing</legend>
         <p className="text-sm text-slate-600">Set one or more rates (USD). Leave a field empty to not offer that option.</p>
         <div className="grid gap-4 sm:grid-cols-4">
-          <div><label className="label" htmlFor="hourlyRateCents">Per hour</label><input id="hourlyRateCents" name="hourlyRateCents" type="number" min={1} step="0.01" className="input" defaultValue={dollars(defaults.hourlyRateCents)} /><Err k="hourlyRateCents" /></div>
-          <div><label className="label" htmlFor="dailyRateCents">Per day</label><input id="dailyRateCents" name="dailyRateCents" type="number" min={1} step="0.01" className="input" defaultValue={dollars(defaults.dailyRateCents)} /></div>
-          <div><label className="label" htmlFor="monthlyRateCents">Per month</label><input id="monthlyRateCents" name="monthlyRateCents" type="number" min={1} step="0.01" className="input" defaultValue={dollars(defaults.monthlyRateCents)} /></div>
+          <div><label className="label" htmlFor="hourlyRateCents">Per hour</label><input id="hourlyRateCents" name="hourlyRateCents" type="number" min={1} step="0.01" className="input" defaultValue={rupees(defaults.hourlyRateCents)} /><Err k="hourlyRateCents" /></div>
+          <div><label className="label" htmlFor="dailyRateCents">Per day</label><input id="dailyRateCents" name="dailyRateCents" type="number" min={1} step="0.01" className="input" defaultValue={rupees(defaults.dailyRateCents)} /></div>
+          <div><label className="label" htmlFor="monthlyRateCents">Per month</label><input id="monthlyRateCents" name="monthlyRateCents" type="number" min={1} step="0.01" className="input" defaultValue={rupees(defaults.monthlyRateCents)} /></div>
           <div><label className="label" htmlFor="minHours">Min. hours</label><input id="minHours" name="minHours" type="number" min={1} max={12} className="input" defaultValue={defaults.minHours ?? 1} /></div>
         </div>
       </fieldset>
