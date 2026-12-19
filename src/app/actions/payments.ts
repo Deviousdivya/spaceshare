@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { activatePremium, cancelPremium, confirmBookingPayment, paymentMode, startPremiumCheckout } from "@/lib/payments";
+import { activatePremium, cancelPremium, confirmBookingPayment, paymentMode } from "@/lib/payments";
 
 /** Sandbox-only: completes a test payment. Never available when real Stripe is configured. */
 export async function payBookingSandboxAction(code: string) {
@@ -21,9 +21,8 @@ export async function payBookingSandboxAction(code: string) {
 }
 
 export async function startUpgradeAction() {
-  const user = await requireUser("/dashboard/subscription");
-  const { url } = await startPremiumCheckout(user);
-  redirect(url);
+  await requireUser("/dashboard/subscription");
+  redirect("/checkout/premium");
 }
 
 export async function payPremiumSandboxAction() {
