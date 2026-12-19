@@ -15,7 +15,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ code: 
   const b = await db.booking.findUnique({ where: { code }, include: { renter: { select: { name: true, email: true, gstin: true } }, space: { select: { title: true, address: true, city: true, region: true } } } });
   if (!b || b.renterId !== user.id || !b.paidAt) notFound();
   const co = company();
-  const inv = buildInvoice({ code: b.code, paidAt: b.paidAt, ...b });
+  const inv = buildInvoice({ ...b, paidAt: b.paidAt });
   const m = (c: number) => formatMoney(c, b.currency);
 
   return (
