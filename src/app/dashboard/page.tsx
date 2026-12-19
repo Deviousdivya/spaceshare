@@ -19,7 +19,7 @@ export default async function DashboardHome() {
 
   const months = Array.from({ length: 6 }, (_, i) => {
     const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (5 - i), 1));
-    return { key: d.toISOString().slice(0, 7), label: d.toLocaleString("en-US", { month: "short", timeZone: "UTC" }), cents: 0 };
+    return { key: d.toISOString().slice(0, 7), label: d.toLocaleString("en-IN", { month: "short", timeZone: "UTC" }), cents: 0 };
   });
   for (const b of recentEarnings) { const m = months.find((x) => x.key === b.paidAt?.toISOString().slice(0, 7)); if (m) m.cents += b.ownerPayoutCents; }
   const max = Math.max(...months.map((m) => m.cents), 1);

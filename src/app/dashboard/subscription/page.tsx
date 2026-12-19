@@ -22,13 +22,13 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
       <div className="grid gap-5 md:grid-cols-2">
         <div className={`card p-6 ${plan === "FREE" ? "ring-2 ring-brand-500" : ""}`}>
           <h2 className="text-lg font-semibold">Free</h2>
-          <p className="mt-1 text-3xl font-bold text-ink">$0</p>
+          <p className="mt-1 text-3xl font-bold text-ink">₹0</p>
           <ul className="mt-4 space-y-2 text-sm">{[`Up to ${FREE_PLAN_MAX_LISTINGS} listings`, `${COMMISSION_RATE.FREE * 100}% commission per booking`, "Standard search placement"].map((f) => <li key={f} className="flex gap-2"><Check size={16} className="mt-0.5 text-brand-600" />{f}</li>)}</ul>
           {plan === "FREE" && <p className="mt-4 text-sm font-semibold text-brand-700">Your current plan</p>}
         </div>
         <div className={`card p-6 ${plan === "PREMIUM" ? "ring-2 ring-amber-400" : ""}`}>
           <h2 className="flex items-center gap-2 text-lg font-semibold"><Crown size={18} className="text-amber-500" />Premium</h2>
-          <p className="mt-1 text-3xl font-bold text-ink">{formatMoney(PREMIUM_PRICE_CENTS)}<span className="text-base font-normal text-slate-500">/mo</span></p>
+          <p className="mt-1 text-3xl font-bold text-ink">{formatMoney(PREMIUM_PRICE_CENTS)}<span className="text-base font-normal text-slate-500">/month + GST</span></p>
           <ul className="mt-4 space-y-2 text-sm">{["Unlimited listings", `${COMMISSION_RATE.PREMIUM * 100}% commission per booking`, "Featured badge & priority in search"].map((f) => <li key={f} className="flex gap-2"><Check size={16} className="mt-0.5 text-brand-600" />{f}</li>)}</ul>
           {plan === "FREE" ? (
             <form action={startUpgradeAction} className="mt-5"><button className="btn-primary w-full">Upgrade to Premium</button></form>

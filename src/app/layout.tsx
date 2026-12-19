@@ -12,19 +12,20 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: `${SITE_NAME} — ${SITE_TAGLINE}`, template: `%s | ${SITE_NAME}` },
   description:
-    "SpaceShare is a marketplace for renting meeting rooms, kitchens, studios, storage and warehouses from local businesses — hourly, daily or monthly, with instant availability and digital agreements.",
+    "SpaceShare is India's marketplace for renting meeting rooms, cloud kitchens, studios, godowns and warehouses from local businesses — by the hour, day or month. Pay with UPI, cards or net banking and sign digital agreements.",
   applicationName: SITE_NAME,
-  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_US" },
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_IN" },
   twitter: { card: "summary_large_image" },
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
+  other: { "geo.region": "IN", "geo.placename": "India" },
 };
 
 export const viewport: Viewport = { themeColor: "#0a7e7a", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jakarta.variable}`}>
+    <html lang="en-IN" className={`${inter.variable} ${jakarta.variable}`}>
       <body className="flex min-h-screen flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2">
           Skip to content
