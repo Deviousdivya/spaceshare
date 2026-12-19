@@ -17,7 +17,7 @@ try {
   await Promise.all([page.waitForURL("**/dashboard"), page.click("button:has-text('Create account')")]);
   step("signed up");
 
-  await page.goto(`${BASE}/spaces`);
+  await page.goto(`${BASE}/spaces?category=MEETING_ROOM&unit=HOUR`);
   await page.locator("article a").first().click();
   await page.waitForSelector("#book");
   step("opened a listing");
