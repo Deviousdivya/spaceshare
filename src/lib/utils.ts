@@ -2,12 +2,14 @@ import { clsx, type ClassValue } from "clsx";
 
 export const cn = (...inputs: ClassValue[]) => clsx(inputs);
 
-export function formatMoney(cents: number, currency = "USD") {
-  return new Intl.NumberFormat("en-US", {
+/** Formats paise as rupees with Indian digit grouping, e.g. 12345600 -> ₹1,23,456. */
+export function formatMoney(paise: number, currency = "INR") {
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency,
-    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
-  }).format(cents / 100);
+    minimumFractionDigits: paise % 100 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(paise / 100);
 }
 
 export function slugify(input: string) {
@@ -23,14 +25,14 @@ export function slugify(input: string) {
 
 export const citySlug = (city: string) => slugify(city);
 
-/** Venue wall-clock times are stored as UTC so they never shift with the viewer's timezone. */
+/**
+ * Venue wall-clock times are stored as UTC so they never shift with the viewer's timezone.
+ * India has a single timezone, so times that include a clock reading are labelled IST.
+ */
 export function formatVenueDateTime(date: Date, opts: Intl.DateTimeFormatOptions = {}) {
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: "UTC",
-    dateStyle: "medium",
-    timeStyle: "short",
-    ...opts,
-  }).format(date);
+  const showsTime = !("timeStyle" in opts) || opts.timeStyle !== undefined;
+  const out = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", dateStyle: "medium", timeStyle: "short", ...opts }).format(date);
+  return showsTime ? `${out} IST` : out;
 }
 
 export const formatVenueDate = (d: Date) => formatVenueDateTime(d, { timeStyle: undefined });
