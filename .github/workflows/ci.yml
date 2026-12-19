@@ -36,3 +36,14 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: End-to-end smoke test
+        run: |
+          npx next start -p 3000 &
+          npx --yes wait-on http://localhost:3000/api/health --timeout 60000
+          BASE_URL=http://localhost:3000 CHROME_PATH=/usr/bin/google-chrome npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-failure
+          path: e2e-failure.png
+          if-no-files-found: ignore
