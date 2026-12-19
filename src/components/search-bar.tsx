@@ -44,7 +44,7 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: { q?: s
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="City, neighbourhood or keyword (e.g. podcast, forklift)"
+          placeholder="City, area or keyword (e.g. Koramangala, cloud kitchen)"
           aria-label="Search spaces"
           className="w-full bg-transparent py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400"
         />

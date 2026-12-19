@@ -24,7 +24,7 @@ export default async function Home() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Organization", name: "SpaceShare", url: siteUrl(), description: "Marketplace for renting unused business spaces." },
+      { "@type": "Organization", name: "SpaceShare", url: siteUrl(), description: "India's marketplace for renting unused business spaces.", areaServed: "IN" },
       {
         "@type": "WebSite",
         name: "SpaceShare",
@@ -40,9 +40,9 @@ export default async function Home() {
       <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-white">
         <div className="container-page py-16 sm:py-24">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-semibold text-brand-800"><Zap size={14} /> Instant booking · Digital agreements · Secure payments</p>
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-semibold text-brand-800"><Zap size={14} /> Pay with UPI, cards & net banking · Digital agreements · GST invoices</p>
             <h1 className="text-4xl font-extrabold leading-[1.1] sm:text-6xl">Space for every plan, <span className="text-brand-600">only when you need it.</span></h1>
-            <p className="mx-auto mt-5 max-w-2xl text-lg text-slate-600">Rent meeting rooms, commercial kitchens, studios, storage and warehouses from local businesses — by the hour, day or month. Own empty space? Turn it into income.</p>
+            <p className="mx-auto mt-5 max-w-2xl text-lg text-slate-600">Rent meeting rooms, cloud kitchens, studios, godowns and warehouses from local businesses across India — by the hour, day or month. Own empty space? Turn it into income.</p>
           </div>
           <div className="mx-auto mt-10 max-w-4xl"><SearchBar /></div>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-sm text-slate-600">
