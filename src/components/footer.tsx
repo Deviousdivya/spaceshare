@@ -4,7 +4,7 @@ import { CATEGORIES } from "@/lib/constants";
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-slate-200 bg-slate-50">
+    <footer className="mt-24 border-t border-slate-200 bg-slate-50 print:hidden">
       <div className="container-page grid gap-10 py-14 md:grid-cols-4">
         <div className="md:col-span-1">
           <Logo />
