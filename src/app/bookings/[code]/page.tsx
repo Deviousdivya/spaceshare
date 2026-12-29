@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, FileText, Printer } from "lucide-react";
+import { CalendarPlus, CheckCircle2, FileText, Printer } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { runMaintenance } from "@/lib/bookings";
@@ -46,6 +46,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
             <div className="flex justify-between"><dt className="text-slate-500">Guests</dt><dd className="font-medium">{b.guests}</dd></div>
             <div className="flex justify-between"><dt className="text-slate-500">{isRenter ? "Host" : "Renter"}</dt><dd className="font-medium">{isRenter ? b.space.owner.name : b.renter.name}</dd></div>
           </dl>
+          {(b.status === "CONFIRMED" || b.status === "COMPLETED") && <a href={`/api/bookings/${b.code}/calendar`} className="btn-secondary mt-4 w-full"><CalendarPlus size={16} aria-hidden />Add to calendar</a>}
           <p className="mt-3 text-xs text-slate-400">Times are venue local time.</p>
         </section>
         <section className="card p-5">
