@@ -29,6 +29,8 @@ export function Footer() {
         <div>
           <h3 className="text-sm font-semibold">Company</h3>
           <ul className="mt-3 space-y-2 text-sm">
+            <li><Link className="hover:text-brand-700" href="/faq">Help &amp; FAQ</Link></li>
+            <li><Link className="hover:text-brand-700" href="/contact">Contact us</Link></li>
             <li><Link className="hover:text-brand-700" href="/terms">Terms</Link></li>
             <li><Link className="hover:text-brand-700" href="/privacy">Privacy</Link></li>
             <li><Link className="hover:text-brand-700" href="/grievance">Grievance redressal</Link></li>

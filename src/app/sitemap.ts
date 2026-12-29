@@ -16,6 +16,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/spaces`, changeFrequency: "hourly", priority: 0.9 },
     { url: `${base}/host`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/pricing`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${base}/faq`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${base}/contact`, changeFrequency: "yearly", priority: 0.3 },
     ...Object.values(CATEGORIES).map((c) => ({ url: `${base}/category/${c.slug}`, changeFrequency: "daily" as const, priority: 0.8 })),
     ...cities.map((c) => ({ url: `${base}/city/${citySlug(c.city)}`, changeFrequency: "daily" as const, priority: 0.8 })),
     ...spaces.map((s) => ({ url: `${base}/spaces/${s.slug}`, lastModified: s.updatedAt, changeFrequency: "weekly" as const, priority: 0.7 })),
