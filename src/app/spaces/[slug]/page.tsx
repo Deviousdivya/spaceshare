@@ -11,6 +11,8 @@ import { SpacesMap } from "@/components/map-lazy";
 import { FavoriteButton } from "@/components/favorite-button";
 import { ShareButton } from "@/components/share-button";
 import { PhotoGallery } from "@/components/photo-gallery";
+import { RecordView } from "@/components/recently-viewed";
+import { lowestPrice } from "@/components/space-card";
 import { OpenNowBadge } from "@/components/open-now-badge";
 
 export const revalidate = 300;
@@ -77,6 +79,7 @@ export default async function SpacePage({ params }: Props) {
   return (
     <div className="container-page py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumbs]) }} />
+      <RecordView space={{ slug: space.slug, title: space.title, city: space.city, image: space.images[0], price: lowestPrice(space)?.amount ?? null }} />
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-slate-500">
         <Link href="/spaces" className="hover:text-brand-700">Spaces</Link> / <Link href={`/category/${cat.slug}`} className="hover:text-brand-700">{cat.label}</Link> / <Link href={`/city/${citySlug(space.city)}`} className="hover:text-brand-700">{space.city}</Link>
       </nav>

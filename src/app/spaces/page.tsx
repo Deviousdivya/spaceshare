@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RecentlyViewed } from "@/components/recently-viewed";
 import { SearchBar } from "@/components/search-bar";
 import { SpacesResults } from "@/components/spaces-results";
 import { parseSearchParams } from "@/lib/search-params";
@@ -18,6 +19,7 @@ export default async function SpacesPage({ searchParams }: { searchParams: Promi
       <div className="mb-8">
         <SearchBar compact initial={{ q: params.q, category: params.category, lat: params.lat?.toString(), lng: params.lng?.toString() }} />
       </div>
+      <RecentlyViewed />
       <SpacesResults params={params} basePath="/spaces" />
     </div>
   );
