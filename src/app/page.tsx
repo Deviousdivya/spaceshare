@@ -54,6 +54,21 @@ export default async function Home() {
         </div>
       </section>
 
+      <section aria-label="Marketplace at a glance" className="container-page -mt-2">
+        <dl className="grid grid-cols-3 divide-x divide-slate-200 rounded-2xl border border-slate-200 bg-white py-5 text-center shadow-sm">
+          {[
+            { label: "Spaces listed", value: Object.values(counts).reduce((sum, n) => sum + n, 0) },
+            { label: "Cities", value: cities.length },
+            { label: "Space types", value: Object.keys(CATEGORIES).length },
+          ].map((s) => (
+            <div key={s.label} className="px-2">
+              <dd className="text-2xl font-bold text-ink sm:text-3xl">{s.value.toLocaleString("en-IN")}</dd>
+              <dt className="text-xs text-slate-500 sm:text-sm">{s.label}</dt>
+            </div>
+          ))}
+        </dl>
+      </section>
+
       <section className="container-page py-14" aria-labelledby="cats">
         <h2 id="cats" className="text-2xl font-bold sm:text-3xl">Browse by space type</h2>
         <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
