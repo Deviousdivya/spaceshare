@@ -8,6 +8,7 @@ import { runMaintenance } from "@/lib/bookings";
 import { formatMoney, formatVenueDateTime } from "@/lib/utils";
 import { StatusBadge } from "@/components/status-badge";
 import { CancelButton, ReviewForm, SignForm } from "@/components/booking-controls";
+import { CopyButton } from "@/components/copy-button";
 
 export const metadata: Metadata = { title: "Booking details", robots: { index: false, follow: false } };
 
@@ -30,7 +31,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
       {sp.paid && b.status === "CONFIRMED" && <p role="status" className="mb-6 flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-emerald-800"><CheckCircle2 size={18} />Payment received — your booking is confirmed.</p>}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-sm text-slate-500">Booking {b.code}</p>
+          <p className="flex items-center gap-1 text-sm text-slate-500">Booking {b.code}<CopyButton value={b.code} label="Copy booking code" /></p>
           <h1 className="text-3xl font-bold">{b.space.title}</h1>
           <p className="mt-1 text-slate-600">{b.space.address}, {b.space.city}, {b.space.region}</p>
         </div>
