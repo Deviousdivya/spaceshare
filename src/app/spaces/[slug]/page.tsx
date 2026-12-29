@@ -11,6 +11,7 @@ import { BookingWidget } from "@/components/booking-widget";
 import { SpacesMap } from "@/components/map-lazy";
 import { FavoriteButton } from "@/components/favorite-button";
 import { ShareButton } from "@/components/share-button";
+import { OpenNowBadge } from "@/components/open-now-badge";
 
 export const revalidate = 300;
 export const dynamicParams = true;
@@ -118,7 +119,7 @@ export default async function SpacePage({ params }: Props) {
           </section>
 
           <section aria-labelledby="hours">
-            <h2 id="hours" className="mb-4 text-xl font-semibold">Opening hours</h2>
+            <div className="mb-4 flex flex-wrap items-center gap-3"><h2 id="hours" className="text-xl font-semibold">Opening hours</h2><OpenNowBadge rules={space.availability} /></div>
             <ul className="grid max-w-sm gap-2 text-sm">
               {DAYS.map((d, i) => {
                 const r = space.availability.find((a) => a.weekday === i);
