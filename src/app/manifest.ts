@@ -9,6 +9,11 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#ffffff",
     theme_color: "#0a7e7a",
+    shortcuts: [
+      { name: "Explore spaces", url: "/spaces" },
+      { name: "My bookings", url: "/dashboard/trips" },
+      { name: "List a space", url: "/dashboard/listings/new" },
+    ],
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
   };
 }
