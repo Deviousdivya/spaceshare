@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Crosshair, Search } from "lucide-react";
 import { CATEGORIES } from "@/lib/constants";
 
@@ -11,6 +11,20 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: { q?: s
   const [category, setCategory] = useState(initial.category ?? "");
   const [coords, setCoords] = useState<{ lat: string; lng: string } | null>(initial.lat && initial.lng ? { lat: initial.lat, lng: initial.lng } : null);
   const [locating, setLocating] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+
+  // Press "/" anywhere outside a form field to jump to the search box.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName))) return;
+      e.preventDefault();
+      input.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
 
   function locate() {
     if (!navigator.geolocation) return;
@@ -42,6 +56,8 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: { q?: s
       <div className="flex flex-1 items-center gap-2 px-3">
         <Search size={18} className="shrink-0 text-slate-400" />
         <input
+          ref={input}
+          aria-keyshortcuts="/"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="City, area or keyword (e.g. Koramangala, cloud kitchen)"
