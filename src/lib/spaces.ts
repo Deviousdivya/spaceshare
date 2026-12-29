@@ -31,7 +31,7 @@ export type SearchParams = {
   city?: string;
   category?: SpaceCategory;
   unit?: BookingUnit;
-  minPrice?: number; // dollars per selected unit
+  minPrice?: number; // rupees per selected unit
   maxPrice?: number;
   capacity?: number;
   lat?: number;

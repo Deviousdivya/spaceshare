@@ -27,6 +27,7 @@ export async function SpacesResults({
     q: params.q,
     category: fixed.category ? undefined : params.category,
     unit: params.unit,
+    minPrice: params.minPrice?.toString(),
     maxPrice: params.maxPrice?.toString(),
     capacity: params.capacity?.toString(),
     lat: params.lat?.toString(),
@@ -58,8 +59,11 @@ export async function SpacesResults({
             </select>
           </div>
           <div>
-            <label className="label" htmlFor="f-max">Max price (USD)</label>
-            <input id="f-max" name="maxPrice" type="number" min={1} defaultValue={params.maxPrice} className="input" placeholder="No limit" />
+            <span className="label" id="f-price">Price range (₹ per unit)</span>
+            <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby="f-price">
+              <input name="minPrice" type="number" min={0} defaultValue={params.minPrice} className="input" placeholder="Min" aria-label="Minimum price in rupees" />
+              <input name="maxPrice" type="number" min={1} defaultValue={params.maxPrice} className="input" placeholder="Max" aria-label="Maximum price in rupees" />
+            </div>
           </div>
           <div>
             <label className="label" htmlFor="f-cap">Min. capacity</label>
