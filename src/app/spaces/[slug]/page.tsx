@@ -96,7 +96,14 @@ export default async function SpacePage({ params }: Props) {
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px]">
         <div className="space-y-10">
-          <section>
+          <nav aria-label="On this page" className="sticky top-16 z-30 -mx-4 overflow-x-auto border-b border-slate-100 bg-white/90 px-4 backdrop-blur sm:mx-0 sm:px-0">
+            <ul className="flex gap-1 whitespace-nowrap py-2 text-sm font-medium">
+              {[["#about", "About"], ["#amen-section", "Amenities"], ["#hours-section", "Hours"], ...(space.rules ? [["#rules-section", "Rules"]] : []), ["#loc-section", "Location"], ["#rev-section", "Reviews"]].map(([href, label]) => (
+                <li key={href}><a href={href} className="rounded-lg px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-ink">{label}</a></li>
+              ))}
+            </ul>
+          </nav>
+          <section id="about" className="scroll-mt-32">
             <div className="flex flex-wrap gap-6 border-b border-slate-100 pb-6 text-sm">
               <span className="inline-flex items-center gap-2"><Users className="text-brand-600" size={18} />Up to <strong className="text-ink">{space.capacity}</strong> guests</span>
               {space.areaSqft && <span className="inline-flex items-center gap-2"><Maximize2 className="text-brand-600" size={18} /><strong className="text-ink">{space.areaSqft.toLocaleString()}</strong> sq ft</span>}
@@ -108,14 +115,14 @@ export default async function SpacePage({ params }: Props) {
             <p className="mt-4 text-sm text-slate-500">Hosted by <strong className="text-ink">{space.owner.name}</strong> · on SpaceShare since {formatVenueDate(space.owner.createdAt)}</p>
           </section>
 
-          <section aria-labelledby="amen">
+          <section id="amen-section" aria-labelledby="amen" className="scroll-mt-32">
             <h2 id="amen" className="mb-4 text-xl font-semibold">Amenities</h2>
             <ul className="grid gap-3 sm:grid-cols-2">
               {space.amenities.map((a) => <li key={a} className="flex items-center gap-2"><Check size={16} className="text-brand-600" />{a}</li>)}
             </ul>
           </section>
 
-          <section aria-labelledby="hours">
+          <section id="hours-section" aria-labelledby="hours" className="scroll-mt-32">
             <div className="mb-4 flex flex-wrap items-center gap-3"><h2 id="hours" className="text-xl font-semibold">Opening hours</h2><OpenNowBadge rules={space.availability} /></div>
             <ul className="grid max-w-sm gap-2 text-sm">
               {DAYS.map((d, i) => {
@@ -126,13 +133,13 @@ export default async function SpacePage({ params }: Props) {
           </section>
 
           {space.rules && (
-            <section aria-labelledby="rules">
+            <section id="rules-section" aria-labelledby="rules" className="scroll-mt-32">
               <h2 id="rules" className="mb-3 text-xl font-semibold">House rules</h2>
               <p className="whitespace-pre-line text-slate-700">{space.rules}</p>
             </section>
           )}
 
-          <section aria-labelledby="loc">
+          <section id="loc-section" aria-labelledby="loc" className="scroll-mt-32">
             <h2 id="loc" className="mb-4 text-xl font-semibold">Location</h2>
             <div className="overflow-hidden rounded-2xl border border-slate-200">
               <SpacesMap pins={[{ id: space.id, slug: space.slug, title: space.title, lat: space.lat, lng: space.lng }]} height={320} center={[space.lat, space.lng]} />
@@ -140,7 +147,7 @@ export default async function SpacePage({ params }: Props) {
             <p className="mt-2 text-sm text-slate-500">Exact address is shared in your booking confirmation.</p>
           </section>
 
-          <section aria-labelledby="rev">
+          <section id="rev-section" aria-labelledby="rev" className="scroll-mt-32">
             <h2 id="rev" className="mb-4 text-xl font-semibold">Reviews</h2>
             {space.reviews.length === 0 ? <p className="text-slate-500">No reviews yet — be the first to book and review.</p> : (
               <ul className="space-y-5">
