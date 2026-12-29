@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SearchX } from "lucide-react";
+import { SearchX, X } from "lucide-react";
 import { searchSpaces, type SearchParams } from "@/lib/spaces";
 import { CATEGORIES } from "@/lib/constants";
 import { SpaceCardView, lowestPrice } from "./space-card";
@@ -34,6 +34,15 @@ export async function SpacesResults({
     lng: params.lng?.toString(),
     sort: params.sort,
   };
+
+  const chips: { label: string; remove: Record<string, undefined> }[] = [];
+  if (params.q) chips.push({ label: `“${params.q}”`, remove: { q: undefined } });
+  if (params.category && !fixed.category) chips.push({ label: CATEGORIES[params.category].label, remove: { category: undefined } });
+  if (params.unit) chips.push({ label: `Per ${params.unit.toLowerCase()}`, remove: { unit: undefined } });
+  if (params.minPrice) chips.push({ label: `From ₹${params.minPrice}`, remove: { minPrice: undefined } });
+  if (params.maxPrice) chips.push({ label: `Up to ₹${params.maxPrice}`, remove: { maxPrice: undefined } });
+  if (params.capacity) chips.push({ label: `${params.capacity}+ people`, remove: { capacity: undefined } });
+  if (params.lat !== undefined) chips.push({ label: "Near me", remove: { lat: undefined, lng: undefined } });
 
   const pins = items.map((s) => ({ id: s.id, slug: s.slug, title: s.title, lat: s.lat, lng: s.lng, price: lowestPrice(s)?.amount }));
 
@@ -86,6 +95,17 @@ export async function SpacesResults({
       </aside>
 
       <section aria-live="polite">
+        {chips.length > 0 && (
+          <ul aria-label="Active filters" className="mb-4 flex flex-wrap gap-2">
+            {chips.map((c) => (
+              <li key={c.label}>
+                <Link href={`${basePath}?${qs(current, c.remove)}`} className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 py-1 pl-3 pr-2 text-xs font-medium text-brand-800 hover:bg-brand-100" aria-label={`Remove filter: ${c.label}`}>
+                  {c.label}<X size={12} aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
         <p className="mb-4 text-sm text-slate-600"><strong className="text-ink">{total}</strong> space{total === 1 ? "" : "s"} found{params.lat !== undefined ? " near you" : ""}</p>
         {items.length === 0 ? (
           <div className="card grid place-items-center gap-3 px-6 py-16 text-center">
