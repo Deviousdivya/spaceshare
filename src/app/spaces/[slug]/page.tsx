@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, Clock, Crown, MapPin, Maximize2, ShieldCheck, Star, Users } from "lucide-react";
@@ -11,6 +10,7 @@ import { BookingWidget } from "@/components/booking-widget";
 import { SpacesMap } from "@/components/map-lazy";
 import { FavoriteButton } from "@/components/favorite-button";
 import { ShareButton } from "@/components/share-button";
+import { PhotoGallery } from "@/components/photo-gallery";
 import { OpenNowBadge } from "@/components/open-now-badge";
 
 export const revalidate = 300;
@@ -89,13 +89,7 @@ export default async function SpacePage({ params }: Props) {
         {premium && <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900"><Crown size={12} />Premium host</span>}
       </p>
 
-      <div className="mt-6 grid gap-2 overflow-hidden rounded-2xl sm:grid-cols-4 sm:grid-rows-2 sm:h-[26rem]">
-        {space.images.slice(0, 3).map((src, i) => (
-          <div key={src} className={`relative min-h-56 bg-slate-100 ${i === 0 ? "sm:col-span-2 sm:row-span-2" : "sm:col-span-2"}`}>
-            <Image src={src} alt={`${space.title} photo ${i + 1}`} fill priority={i === 0} sizes={i === 0 ? "(min-width: 640px) 50vw, 100vw" : "(min-width: 640px) 50vw, 100vw"} className="object-cover" />
-          </div>
-        ))}
-      </div>
+      <PhotoGallery images={space.images} title={space.title} />
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px]">
         <div className="space-y-10">
