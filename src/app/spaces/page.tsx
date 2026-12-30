@@ -17,7 +17,12 @@ export default async function SpacesPage({ searchParams }: { searchParams: Promi
     <div className="container-page py-8">
       <h1 className="mb-5 text-3xl font-bold">Explore spaces</h1>
       <div className="mb-8">
-        <SearchBar compact initial={{ q: params.q, category: params.category, lat: params.lat?.toString(), lng: params.lng?.toString() }} />
+        {/* Re-mount when the URL changes, so removing a filter also updates the search bar. */}
+        <SearchBar
+          key={JSON.stringify(params)}
+          compact
+          initial={{ q: params.q, state: params.state, city: params.city, area: params.area, near: params.near, category: params.category, lat: params.lat?.toString(), lng: params.lng?.toString() }}
+        />
       </div>
       <RecentlyViewed />
       <SpacesResults params={params} basePath="/spaces" />
