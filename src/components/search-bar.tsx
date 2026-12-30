@@ -7,6 +7,7 @@ import { CATEGORIES } from "@/lib/constants";
 import { STATES } from "@/lib/india";
 import { placeLabel, placeParams } from "@/lib/locations/search-url";
 import type { Suggestion } from "@/lib/locations/types";
+import { readState, rememberPlace, rememberState } from "@/lib/recent-places";
 import { LocationAutocomplete } from "./location-autocomplete";
 
 /** Value of the state field for a nationwide search. */
@@ -22,9 +23,16 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: SearchB
   const [category, setCategory] = useState(initial.category ?? "");
   const [coords, setCoords] = useState<{ lat: string; lng: string } | null>(initial.lat && initial.lng && !initial.near ? { lat: initial.lat, lng: initial.lng } : null);
   const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const stateSelect = useRef<HTMLSelectElement>(null);
   const locked = state === "";
+
+  // Returning visitors start in the state they last searched.
+  useEffect(() => {
+    const saved = readState();
+    if (saved) setState((current) => current || saved);
+  }, []);
 
   function chooseState() {
     stateSelect.current?.focus();
@@ -51,19 +59,26 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: SearchB
   function changeState(next: string) {
     setState(next);
     setText("");
+    rememberState(next);
     // The location box unlocks on the next render.
     if (next) setTimeout(() => input.current?.focus(), 0);
   }
 
   function locate() {
-    if (!navigator.geolocation) return;
+    // A second press turns "near me" off again.
+    if (coords) return setCoords(null);
+    if (!navigator.geolocation) return setLocationError("This browser cannot share your location. Choose a state and city instead.");
+    setLocationError("");
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (p) => {
         setCoords({ lat: p.coords.latitude.toFixed(5), lng: p.coords.longitude.toFixed(5) });
         setLocating(false);
       },
-      () => setLocating(false),
+      () => {
+        setLocating(false);
+        setLocationError("We could not get your location. Allow location access, or choose a state and city instead.");
+      },
       { timeout: 8000 },
     );
   }
@@ -80,6 +95,8 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: SearchB
   }
 
   function pick(s: Suggestion) {
+    rememberPlace(s);
+    rememberState(s.state);
     setState(s.state);
     setText(placeLabel(s.type === "locality" ? { area: s.name, city: s.city } : { city: s.name }));
     go(placeParams(s));

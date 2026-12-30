@@ -1,8 +1,9 @@
 "use client";
 
 import { forwardRef, useEffect, useId, useState } from "react";
-import { Building2, Landmark, Loader2, MapPin, Search, X } from "lucide-react";
+import { Building2, History, Landmark, Loader2, MapPin, Search, X } from "lucide-react";
 import type { PlaceType, Suggestion } from "@/lib/locations/types";
+import { readRecentPlaces } from "@/lib/recent-places";
 import { Highlight } from "./highlight";
 
 const GROUPS: Record<PlaceType, { heading: string; icon: typeof MapPin }> = {
@@ -30,6 +31,7 @@ export const LocationAutocomplete = forwardRef<HTMLInputElement, Props>(function
   const [active, setActive] = useState(-1);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ q: string; items: Suggestion[]; failed?: boolean }>({ q: "", items: [] });
+  const [recent, setRecent] = useState<Suggestion[]>([]);
   const q = value.trim();
 
   useEffect(() => {
@@ -58,7 +60,9 @@ export const LocationAutocomplete = forwardRef<HTMLInputElement, Props>(function
     };
   }, [q, state, open, locked]);
 
-  const items = result.items;
+  // With an empty box, lead with what was searched before, then popular cities.
+  const history = q ? [] : recent.filter((s) => !state || s.state === state);
+  const items = [...history, ...result.items.filter((s) => !history.some((h) => h.type === s.type && h.name === s.name && h.state === s.state))];
   const expanded = open && !locked && (items.length > 0 || (!loading && result.q === q && q !== ""));
 
   function pick(s: Suggestion) {
@@ -105,7 +109,10 @@ export const LocationAutocomplete = forwardRef<HTMLInputElement, Props>(function
           setOpen(true);
         }}
         onClick={() => (locked ? onLockedClick() : setOpen(true))}
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          setRecent(readRecentPlaces());
+          setOpen(true);
+        }}
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
         placeholder={locked ? "First choose a state" : "City, area or landmark"}
@@ -127,9 +134,12 @@ export const LocationAutocomplete = forwardRef<HTMLInputElement, Props>(function
             <ul id={listId} role="listbox" aria-label="Place suggestions" className="max-h-80 overflow-y-auto py-1">
               {items.map((s, i) => {
                 const { heading, icon: Icon } = GROUPS[s.type];
+                const group = i < history.length ? "Recent searches" : q ? heading : "Popular cities";
+                const previous = i === 0 ? "" : i - 1 < history.length ? "Recent searches" : q ? GROUPS[items[i - 1].type].heading : "Popular cities";
+                const RowIcon = i < history.length ? History : Icon;
                 return (
                   <li key={`${s.type}-${s.state}-${s.city}-${s.name}`} role="presentation">
-                    {items[i - 1]?.type !== s.type && <p role="presentation" className="px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{heading}</p>}
+                    {group !== previous && <p role="presentation" className="px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{group}</p>}
                     <div
                       id={`${listId}-${i}`}
                       role="option"
@@ -140,14 +150,14 @@ export const LocationAutocomplete = forwardRef<HTMLInputElement, Props>(function
                       onClick={() => pick(s)}
                       className={`flex cursor-pointer items-center gap-3 px-4 py-2 ${i === active ? "bg-brand-50" : ""}`}
                     >
-                      <Icon size={16} className="shrink-0 text-slate-400" aria-hidden />
+                      <RowIcon size={16} className="shrink-0 text-slate-400" aria-hidden />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm text-slate-900"><Highlight text={s.name} query={q} /></span>
                         <span className="block truncate text-xs text-slate-500">
                           {s.kind ? `${s.kind} · ` : ""}{s.type === "city" ? s.state : `${s.city}, ${s.state}`}
                         </span>
                       </span>
-                      {s.count > 0 && <span className="chip shrink-0">{s.count} space{s.count === 1 ? "" : "s"}</span>}
+                      {i >= history.length && s.count > 0 && <span className="chip shrink-0">{s.count} space{s.count === 1 ? "" : "s"}</span>}
                     </div>
                   </li>
                 );
