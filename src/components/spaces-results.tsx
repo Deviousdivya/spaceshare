@@ -25,6 +25,11 @@ export async function SpacesResults({
   const pages = Math.max(Math.ceil(total / pageSize), 1);
   const current: Record<string, string | undefined> = {
     q: params.q,
+    state: params.state,
+    city: fixed.city ? undefined : params.city,
+    area: params.area,
+    near: params.near,
+    radius: params.radiusKm?.toString(),
     category: fixed.category ? undefined : params.category,
     unit: params.unit,
     minPrice: params.minPrice?.toString(),
@@ -37,12 +42,16 @@ export async function SpacesResults({
 
   const chips: { label: string; remove: Record<string, undefined> }[] = [];
   if (params.q) chips.push({ label: `“${params.q}”`, remove: { q: undefined } });
+  // Removing a wider place also removes the narrower ones inside it.
+  if (params.state) chips.push({ label: params.state, remove: { state: undefined, city: undefined, area: undefined } });
+  if (params.city && !fixed.city) chips.push({ label: params.city, remove: { city: undefined, area: undefined } });
+  if (params.area) chips.push({ label: params.area, remove: { area: undefined } });
   if (params.category && !fixed.category) chips.push({ label: CATEGORIES[params.category].label, remove: { category: undefined } });
   if (params.unit) chips.push({ label: `Per ${params.unit.toLowerCase()}`, remove: { unit: undefined } });
   if (params.minPrice) chips.push({ label: `From ₹${params.minPrice}`, remove: { minPrice: undefined } });
   if (params.maxPrice) chips.push({ label: `Up to ₹${params.maxPrice}`, remove: { maxPrice: undefined } });
   if (params.capacity) chips.push({ label: `${params.capacity}+ people`, remove: { capacity: undefined } });
-  if (params.lat !== undefined) chips.push({ label: "Near me", remove: { lat: undefined, lng: undefined } });
+  if (params.lat !== undefined) chips.push({ label: params.near ? `Near ${params.near}` : "Near me", remove: { lat: undefined, lng: undefined, near: undefined, radius: undefined } });
 
   const pins = items.map((s) => ({ id: s.id, slug: s.slug, title: s.title, lat: s.lat, lng: s.lng, price: lowestPrice(s)?.amount }));
 
@@ -50,8 +59,8 @@ export async function SpacesResults({
     <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
       <aside aria-label="Filters" className="lg:sticky lg:top-24 lg:self-start">
         <form action={basePath} className="card space-y-4 p-4">
-          {params.q && <input type="hidden" name="q" value={params.q} />}
-          {params.lat !== undefined && <><input type="hidden" name="lat" value={params.lat} /><input type="hidden" name="lng" value={params.lng} /></>}
+          {/* Applying filters must not lose the place being searched. */}
+          {(["q", "state", "city", "area", "near", "radius", "lat", "lng"] as const).map((k) => current[k] && <input key={k} type="hidden" name={k} value={current[k]} />)}
           {!fixed.category && (
             <div>
               <label className="label" htmlFor="f-cat">Space type</label>
@@ -106,7 +115,7 @@ export async function SpacesResults({
             ))}
           </ul>
         )}
-        <p className="mb-4 text-sm text-slate-600"><strong className="text-ink">{total}</strong> space{total === 1 ? "" : "s"} found{params.lat !== undefined ? " near you" : ""}</p>
+        <p className="mb-4 text-sm text-slate-600"><strong className="text-ink">{total}</strong> space{total === 1 ? "" : "s"} found{params.lat !== undefined ? ` near ${params.near ?? "you"}` : ""}</p>
         {items.length === 0 ? (
           <div className="card grid place-items-center gap-3 px-6 py-16 text-center">
             <SearchX size={36} className="text-slate-400" />
