@@ -120,6 +120,11 @@ export async function getSpaceBySlug(slug: string) {
   });
 }
 
+/** City, state and address of every published listing, for counts beside place suggestions. */
+export const listingPlaces = unstable_cache(async function listingPlacesUncached() {
+  return db.space.findMany({ where: { status: "PUBLISHED" }, select: { city: true, region: true, address: true } });
+}, ["listing-places"], { revalidate: 300, tags: ["spaces"] });
+
 export const cityStats = unstable_cache(async function cityStatsUncached() {
   const rows = await db.space.groupBy({
     by: ["city", "region"],
