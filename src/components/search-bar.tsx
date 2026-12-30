@@ -115,6 +115,7 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: SearchB
   }
 
   return (
+    <div className="w-full">
     <form onSubmit={submit} role="search" className={`flex w-full flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg lg:flex-row lg:items-center ${compact ? "" : "lg:p-2.5"}`}>
       <select ref={stateSelect} value={state} onChange={(e) => changeState(e.target.value)} aria-label="State" className="rounded-xl border-0 bg-brand-50 px-3 py-2.5 text-sm font-semibold text-brand-900 outline-none focus-visible:ring-2 focus-visible:ring-brand-500 lg:w-44">
         <option value="" disabled>Select state</option>
@@ -134,5 +135,7 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: SearchB
       </button>
       <button className="btn-primary">Search</button>
     </form>
+    {locationError && <p role="alert" className="mt-2 px-2 text-sm text-red-700">{locationError}</p>}
+    </div>
   );
 }
