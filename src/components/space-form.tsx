@@ -7,7 +7,7 @@ import type { FormState } from "@/app/actions/auth";
 
 export type SpaceDefaults = {
   title?: string; description?: string; category?: string; address?: string; city?: string; region?: string; country?: string;
-  lat?: number; lng?: number; capacity?: number; areaSqft?: number | null; amenities?: string[]; images?: string[]; rules?: string | null;
+  pincode?: string | null; lat?: number; lng?: number; capacity?: number; areaSqft?: number | null; amenities?: string[]; images?: string[]; rules?: string | null;
   hourlyRateCents?: number | null; dailyRateCents?: number | null; monthlyRateCents?: number | null; minHours?: number;
 };
 
@@ -15,7 +15,7 @@ const rupees = (c?: number | null) => (c ? String(c / 100) : "");
 
 export function SpaceForm({ action, defaults = {}, submitLabel }: { action: (s: FormState, fd: FormData) => Promise<FormState>; defaults?: SpaceDefaults; submitLabel: string }) {
   const [state, formAction, pending] = useActionState(action, undefined);
-  const [geo, setGeo] = useState<{ lat?: number; lng?: number; city?: string; region?: string; country?: string }>({});
+  const [geo, setGeo] = useState<{ lat?: number; lng?: number; city?: string; region?: string; country?: string; pincode?: string }>({});
   const [geoMsg, setGeoMsg] = useState<string>();
   const [address, setAddress] = useState(defaults.address ?? "");
   const err = (k: string) => state?.fieldErrors?.[k]?.[0];
@@ -40,7 +40,7 @@ export function SpaceForm({ action, defaults = {}, submitLabel }: { action: (s: 
         <legend className="px-1 text-lg font-semibold text-ink">Basics</legend>
         <div>
           <label className="label" htmlFor="title">Listing title</label>
-          <input id="title" name="title" className="input" defaultValue={defaults.title} placeholder="e.g. Bright boardroom in Midtown" required />
+          <input id="title" name="title" className="input" defaultValue={defaults.title} placeholder="e.g. Bright boardroom in Koramangala" required />
           <Err k="title" />
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
@@ -72,7 +72,7 @@ export function SpaceForm({ action, defaults = {}, submitLabel }: { action: (s: 
         <div>
           <label className="label" htmlFor="address">Street address</label>
           <div className="flex gap-2">
-            <input id="address" name="address" className="input" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="123 Main St, New York, NY" required />
+            <input id="address" name="address" className="input" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="12, Sector 62, Noida" required />
             <button type="button" onClick={lookup} className="btn-secondary shrink-0"><MapPinned size={16} />Find on map</button>
           </div>
           {geoMsg && <p className="mt-1 text-xs text-slate-500">{geoMsg}</p>}
@@ -81,7 +81,12 @@ export function SpaceForm({ action, defaults = {}, submitLabel }: { action: (s: 
         <div className="grid gap-4 sm:grid-cols-4">
           <div><label className="label" htmlFor="city">City</label><input key={geo.city} id="city" name="city" className="input" defaultValue={val("city", defaults.city ?? "")} required /><Err k="city" /></div>
           <div><label className="label" htmlFor="region">State / region</label><input key={geo.region} id="region" name="region" className="input" defaultValue={val("region", defaults.region ?? "")} required /><Err k="region" /></div>
-          <div><label className="label" htmlFor="country">Country (2-letter)</label><input key={geo.country} id="country" name="country" maxLength={2} className="input uppercase" defaultValue={val("country", defaults.country ?? "US")} required /></div>
+          <div>
+            <label className="label" htmlFor="pincode">PIN code</label>
+            <input key={geo.pincode} id="pincode" name="pincode" inputMode="numeric" pattern="[1-9][0-9]{5}" maxLength={6} className="input" defaultValue={val("pincode", defaults.pincode ?? "")} placeholder="201309" required />
+            <Err k="pincode" />
+          </div>
+          <input type="hidden" name="country" value="IN" />
           <div className="grid grid-cols-2 gap-2">
             <div><label className="label" htmlFor="lat">Lat</label><input key={geo.lat} id="lat" name="lat" type="number" step="any" className="input" defaultValue={val("lat", defaults.lat ?? "")} required /></div>
             <div><label className="label" htmlFor="lng">Lng</label><input key={geo.lng} id="lng" name="lng" type="number" step="any" className="input" defaultValue={val("lng", defaults.lng ?? "")} required /></div>
@@ -91,7 +96,7 @@ export function SpaceForm({ action, defaults = {}, submitLabel }: { action: (s: 
 
       <fieldset className="card space-y-4 p-6">
         <legend className="px-1 text-lg font-semibold text-ink">Pricing</legend>
-        <p className="text-sm text-slate-600">Set one or more rates (USD). Leave a field empty to not offer that option.</p>
+        <p className="text-sm text-slate-600">Set one or more rates in rupees (₹). Leave a field empty to not offer that option.</p>
         <div className="grid gap-4 sm:grid-cols-4">
           <div><label className="label" htmlFor="hourlyRateCents">Per hour</label><input id="hourlyRateCents" name="hourlyRateCents" type="number" min={1} step="0.01" className="input" defaultValue={rupees(defaults.hourlyRateCents)} /><Err k="hourlyRateCents" /></div>
           <div><label className="label" htmlFor="dailyRateCents">Per day</label><input id="dailyRateCents" name="dailyRateCents" type="number" min={1} step="0.01" className="input" defaultValue={rupees(defaults.dailyRateCents)} /></div>
