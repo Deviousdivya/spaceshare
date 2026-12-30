@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { MapPinned } from "lucide-react";
 import { AMENITIES, CATEGORIES } from "@/lib/constants";
 import type { FormState } from "@/app/actions/auth";
+import { LocationFields } from "./location-fields";
 
 export type SpaceDefaults = {
   title?: string; description?: string; category?: string; address?: string; city?: string; region?: string; country?: string;
@@ -79,8 +80,13 @@ export function SpaceForm({ action, defaults = {}, submitLabel }: { action: (s: 
           <Err k="address" />
         </div>
         <div className="grid gap-4 sm:grid-cols-4">
-          <div><label className="label" htmlFor="city">City</label><input key={geo.city} id="city" name="city" className="input" defaultValue={val("city", defaults.city ?? "")} required /><Err k="city" /></div>
-          <div><label className="label" htmlFor="region">State / region</label><input key={geo.region} id="region" name="region" className="input" defaultValue={val("region", defaults.region ?? "")} required /><Err k="region" /></div>
+          <LocationFields
+            key={`${geo.region ?? ""}|${geo.city ?? ""}`}
+            defaultState={val("region", defaults.region ?? "")}
+            defaultCity={val("city", defaults.city ?? "")}
+            stateError={err("region")}
+            cityError={err("city")}
+          />
           <div>
             <label className="label" htmlFor="pincode">PIN code</label>
             <input key={geo.pincode} id="pincode" name="pincode" inputMode="numeric" pattern="[1-9][0-9]{5}" maxLength={6} className="input" defaultValue={val("pincode", defaults.pincode ?? "")} placeholder="201309" required />
