@@ -21,7 +21,11 @@ export async function SpacesResults({
   fixed?: Partial<SearchParams>;
 }) {
   const merged = { ...params, ...fixed };
-  const { items, total, page, pageSize } = await searchSpaces(merged);
+  let result = await searchSpaces(merged);
+  // Nothing in this exact area yet: show the rest of the city instead of a dead end.
+  const widened = result.total === 0 && !!merged.area && !!merged.city;
+  if (widened) result = await searchSpaces({ ...merged, area: undefined });
+  const { items, total, page, pageSize } = result;
   const pages = Math.max(Math.ceil(total / pageSize), 1);
   const current: Record<string, string | undefined> = {
     q: params.q,
@@ -114,6 +118,11 @@ export async function SpacesResults({
               </li>
             ))}
           </ul>
+        )}
+        {widened && total > 0 && (
+          <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            No spaces are listed in <strong>{params.area}</strong> yet. Here is everything else in {merged.city}.
+          </p>
         )}
         <p className="mb-4 text-sm text-slate-600"><strong className="text-ink">{total}</strong> space{total === 1 ? "" : "s"} found{params.lat !== undefined ? ` near ${params.near ?? "you"}` : ""}</p>
         {items.length === 0 ? (
