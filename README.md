@@ -14,6 +14,7 @@ Owners list spare space and earn from it. Renters discover space near them, chec
 | Availability | Weekly opening hours, blackout dates and a month calendar with per-day status; hourly slot picker |
 | Booking | Hourly, daily and monthly bookings; 15-minute payment hold; **double-booking is impossible** (Postgres exclusion constraint + validation) |
 | Discovery | Full-text-style search, category/city landing pages, price/capacity filters, **location-based search** (bounding box + Haversine) with "near me" and an OpenStreetMap map |
+| Location type-ahead | Choose a state, then type: cities, localities (including Noida sectors) and landmarks appear with listing counts, recent searches and old names such as Bangalore or Gurgaon |
 | Agreements | A rental agreement is generated for every booking, hashed (SHA-256) and e-signed by renter and owner |
 | Payments | Razorpay (UPI, cards, net banking, wallets) with signature-verified checkout + webhooks when keys are set; otherwise a clearly-labelled sandbox checkout. Refund policy: full refund >24h before start |
 | Revenue | All prices in ₹. Renters pay an 8% service fee; owners pay 12% commission (5% on **Premium**, ₹999/mo); 18% GST on both platform fees. Premium owners also get priority placement |
@@ -38,6 +39,15 @@ Next.js 15 (App Router, React 19, TypeScript) · PostgreSQL · Prisma · Tailwin
 - Rate limiting is per-instance in memory (documented in `src/lib/rate-limit.ts`); swap for Redis/Upstash for a global limit.
 
 All booking times are **venue wall-clock times stored as UTC**, so a booking never shifts with the viewer's timezone.
+
+## Place data
+
+`src/data/in-places.json` holds 6,400+ towns, 1,700+ neighbourhoods and 8,700+ landmarks from [GeoNames](https://www.geonames.org) (CC BY 4.0). Business localities for the launch cities are maintained in `src/lib/locations/curated.ts`. To refresh the gazetteer:
+
+```bash
+curl -O https://download.geonames.org/export/dump/IN.zip && unzip IN.zip
+npx tsx scripts/build-places.ts IN.txt
+```
 
 ## Run locally
 

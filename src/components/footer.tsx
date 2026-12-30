@@ -38,7 +38,7 @@ export function Footer() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-slate-200 py-5 text-center text-xs text-slate-500">© {new Date().getFullYear()} SpaceShare. All rights reserved.</div>
+      <div className="border-t border-slate-200 py-5 text-center text-xs text-slate-500">© {new Date().getFullYear()} SpaceShare. All rights reserved. Place data © <a className="underline hover:text-brand-700" href="https://www.geonames.org">GeoNames</a> (CC BY 4.0).</div>
     </footer>
   );
 }
