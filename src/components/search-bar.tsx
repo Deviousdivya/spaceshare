@@ -116,26 +116,26 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: SearchB
 
   return (
     <div className="w-full">
-    <form onSubmit={submit} role="search" className={`flex w-full flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg lg:flex-row lg:items-center ${compact ? "" : "lg:p-2.5"}`}>
-      <select ref={stateSelect} value={state} onChange={(e) => changeState(e.target.value)} aria-label="State" className="rounded-xl border-0 bg-brand-50 px-3 py-2.5 text-sm font-semibold text-brand-900 outline-none focus-visible:ring-2 focus-visible:ring-brand-500 lg:w-44">
-        <option value="" disabled>Select state</option>
-        <option value={ALL}>All India</option>
-        {[...STATES].sort().map((s) => <option key={s} value={s}>{s}</option>)}
-      </select>
-      <LocationAutocomplete ref={input} state={state === ALL ? "" : state} locked={locked} value={text} onChange={setText} onPick={pick} onLockedClick={chooseState} />
-      <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Space type" className="rounded-xl border-0 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none lg:w-44">
-        <option value="">All space types</option>
-        {Object.entries(CATEGORIES).map(([key, c]) => (
-          <option key={key} value={key}>{c.label}</option>
-        ))}
-      </select>
-      <button type="button" onClick={locate} className={`btn ${coords ? "bg-brand-50 text-brand-800" : "btn-secondary"}`} aria-pressed={!!coords}>
-        <Crosshair size={16} className={locating ? "animate-spin" : ""} />
-        {coords ? "Near me ✓" : "Near me"}
-      </button>
-      <button className="btn-primary">Search</button>
-    </form>
-    {locationError && <p role="alert" className="mt-2 px-2 text-sm text-red-700">{locationError}</p>}
+      <form onSubmit={submit} role="search" className={`flex w-full flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg lg:flex-row lg:items-center ${compact ? "" : "lg:p-2.5"}`}>
+        <select ref={stateSelect} value={state} onChange={(e) => changeState(e.target.value)} aria-label="State" className="rounded-xl border-0 bg-brand-50 px-3 py-2.5 text-sm font-semibold text-brand-900 outline-none focus-visible:ring-2 focus-visible:ring-brand-500 lg:w-44">
+          <option value="" disabled>Select state</option>
+          <option value={ALL}>All India</option>
+          {[...STATES].sort().map((s) => <option key={s} value={s}>{s}</option>)}
+        </select>
+        <LocationAutocomplete ref={input} state={state === ALL ? "" : state} locked={locked} value={text} onChange={setText} onPick={pick} onLockedClick={chooseState} />
+        <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Space type" className="rounded-xl border-0 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none lg:w-44">
+          <option value="">All space types</option>
+          {Object.entries(CATEGORIES).map(([key, c]) => (
+            <option key={key} value={key}>{c.label}</option>
+          ))}
+        </select>
+        <button type="button" onClick={locate} className={`btn ${coords ? "bg-brand-50 text-brand-800" : "btn-secondary"}`} aria-pressed={!!coords}>
+          <Crosshair size={16} className={locating ? "animate-spin" : ""} />
+          {coords ? "Near me ✓" : "Near me"}
+        </button>
+        <button className="btn-primary">Search</button>
+      </form>
+      {locationError && <p role="alert" className="mt-2 px-2 text-sm text-red-700">{locationError}</p>}
     </div>
   );
 }
