@@ -17,6 +17,14 @@ try {
   await Promise.all([page.waitForURL("**/dashboard"), page.click("button:has-text('Create account')")]);
   step("signed up");
 
+  await page.goto(`${BASE}/spaces`);
+  await page.selectOption("select[aria-label='State']", "Uttar Pradesh");
+  await page.locator("input[role=combobox]").pressSequentially("n");
+  await page.waitForSelector("[role=option]:has-text('Sector')");
+  await page.locator("[role=option]:has-text('Noida')").first().click();
+  await page.waitForURL("**/spaces?**city=Noida**");
+  step("state first, then city and sector suggestions");
+
   await page.goto(`${BASE}/spaces?category=MEETING_ROOM&unit=HOUR`);
   await page.locator("article a").first().click();
   await page.waitForSelector("#book");
