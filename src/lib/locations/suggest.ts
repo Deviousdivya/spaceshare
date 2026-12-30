@@ -129,7 +129,7 @@ export function suggestPlaces({
         byName(a.p.name, b.p.name),
     );
 
-  const cities = matches.filter((m) => m.p.type === "city").slice(0, 5);
+  let cities = matches.filter((m) => m.p.type === "city").slice(0, 5);
   const localities = matches.filter((m) => m.p.type === "locality");
 
   // Show the areas of the best matching city, so "n" already offers Noida's sectors.
@@ -141,6 +141,8 @@ export function suggestPlaces({
       .sort((a, b) => b.count - a.count || b.p.weight - a.p.weight || byName(a.p.name, b.p.name));
     const listed = new Set(localities.map((m) => m.p));
     localities.push(...areas.filter((a) => !listed.has(a.p)));
+    // Leave room on screen for those areas.
+    if (areas.length) cities = cities.slice(0, 3);
   }
 
   // Exact names first, then areas that actually have listings.

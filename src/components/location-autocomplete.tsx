@@ -131,7 +131,7 @@ export const LocationAutocomplete = forwardRef<HTMLInputElement, Props>(function
               {result.failed ? "Suggestions are unavailable right now." : <>No place matches “{q}”{state && ` in ${state}`}.</>} Press Enter to search listings.
             </p>
           ) : (
-            <ul id={listId} role="listbox" aria-label="Place suggestions" className="max-h-80 overflow-y-auto py-1">
+            <ul id={listId} role="listbox" aria-label="Place suggestions" className="max-h-[min(30rem,60vh)] overflow-y-auto py-1">
               {items.map((s, i) => {
                 const { heading, icon: Icon } = GROUPS[s.type];
                 const group = i < history.length ? "Recent searches" : q ? heading : "Popular cities";
