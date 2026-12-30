@@ -7,12 +7,15 @@ import { planOf, requireUser } from "@/lib/auth";
 import { availabilitySchema, spaceSchema } from "@/lib/validation";
 import { FREE_PLAN_MAX_LISTINGS } from "@/lib/constants";
 import { slugify } from "@/lib/utils";
+import { canonicalCity } from "@/lib/locations/aliases";
 import type { FormState } from "./auth";
 
 function readSpaceForm(fd: FormData) {
   const raw: Record<string, unknown> = Object.fromEntries(fd);
   raw.amenities = fd.getAll("amenities");
   raw.images = String(fd.get("images") ?? "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+  // Store one spelling per city ("Bangalore" is saved as "Bengaluru").
+  if (typeof raw.city === "string") raw.city = canonicalCity(raw.city);
   return spaceSchema.safeParse(raw);
 }
 
