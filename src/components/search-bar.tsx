@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Crosshair } from "lucide-react";
 import { CATEGORIES } from "@/lib/constants";
 import { STATES } from "@/lib/india";
@@ -24,6 +24,7 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: SearchB
   const [coords, setCoords] = useState<{ lat: string; lng: string } | null>(initial.lat && initial.lng && !initial.near ? { lat: initial.lat, lng: initial.lng } : null);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState("");
+  const [searching, startSearch] = useTransition();
   const input = useRef<HTMLInputElement>(null);
   const stateSelect = useRef<HTMLSelectElement>(null);
   const locked = state === "";
@@ -102,7 +103,7 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: SearchB
       p.set("lat", coords.lat);
       p.set("lng", coords.lng);
     }
-    router.push(`/spaces${p.size ? `?${p}` : ""}`);
+    startSearch(() => router.push(`/spaces${p.size ? `?${p}` : ""}`));
   }
 
   function pick(s: Suggestion) {
@@ -144,7 +145,7 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: SearchB
           <Crosshair size={16} className={locating ? "animate-spin" : ""} />
           {coords ? "Near me ✓" : "Near me"}
         </button>
-        <button className="btn-primary">Search</button>
+        <button className="btn-primary" disabled={searching}>{searching ? "Searching…" : "Search"}</button>
       </form>
       {locationError && <p role="alert" className="mt-2 px-2 text-sm text-red-700">{locationError}</p>}
     </div>
