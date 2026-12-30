@@ -37,7 +37,7 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-white">
+      <section className="relative bg-gradient-to-b from-brand-50 via-white to-white">
         <div className="container-page py-16 sm:py-24">
           <div className="mx-auto max-w-3xl text-center">
             <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-semibold text-brand-800"><Zap size={14} /> Pay with UPI, cards & net banking · Digital agreements · GST invoices</p>
