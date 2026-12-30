@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   const q = new URL(req.url).searchParams.get("q")?.trim();
   if (!q || q.length < 4) return NextResponse.json({ error: "Enter a fuller address" }, { status: 400 });
 
-  const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&q=${encodeURIComponent(q)}`, {
+  const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=in&q=${encodeURIComponent(q)}`, {
     headers: { "User-Agent": "SpaceShare/1.0 (marketplace geocoder)", "Accept-Language": "en" },
     next: { revalidate: 86400 },
   });
@@ -24,6 +24,7 @@ export async function GET(req: Request) {
     lng: Number(hit.lon),
     city: a.city ?? a.town ?? a.village ?? a.municipality ?? "",
     region: a.state ?? a.region ?? "",
-    country: (a.country_code ?? "us").toUpperCase(),
+    country: (a.country_code ?? "in").toUpperCase(),
+    pincode: (a.postcode ?? "").replace(/\s/g, ""),
   });
 }
