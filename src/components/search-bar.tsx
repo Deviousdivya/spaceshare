@@ -28,6 +28,17 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: SearchB
   const stateSelect = useRef<HTMLSelectElement>(null);
   const locked = state === "";
 
+  // Follow the URL, so removing a filter also updates the search bar.
+  const url = JSON.stringify(initial);
+  const [shown, setShown] = useState(url);
+  if (shown !== url) {
+    setShown(url);
+    setState((current) => initial.state ?? (label ? ALL : current));
+    setText(label);
+    setCategory(initial.category ?? "");
+    setCoords(initial.lat && initial.lng && !initial.near ? { lat: initial.lat, lng: initial.lng } : null);
+  }
+
   // Returning visitors start in the state they last searched.
   useEffect(() => {
     const saved = readState();
