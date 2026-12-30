@@ -146,7 +146,7 @@ export const LocationAutocomplete = forwardRef<HTMLInputElement, Props>(function
                       aria-selected={i === active}
                       // Keep focus in the input so the list does not close before the click lands.
                       onMouseDown={(e) => e.preventDefault()}
-                      onMouseEnter={() => setActive(i)}
+                      onMouseMove={() => i !== active && setActive(i)}
                       onClick={() => pick(s)}
                       className={`flex cursor-pointer items-center gap-3 px-4 py-2 ${i === active ? "bg-brand-50" : ""}`}
                     >
