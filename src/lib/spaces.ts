@@ -3,6 +3,8 @@ import type { Prisma, SpaceCategory, BookingUnit } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { db } from "./db";
 import { boundingBox, haversineKm } from "./geo";
+import { canonicalCity } from "./locations/aliases";
+import { addressHasArea } from "./locations/match-address";
 
 export const spaceCardSelect = {
   id: true,
@@ -28,7 +30,10 @@ export type SpaceCard = Prisma.SpaceGetPayload<{ select: typeof spaceCardSelect 
 
 export type SearchParams = {
   q?: string;
+  state?: string;
   city?: string;
+  area?: string; // locality within the city
+  near?: string; // name of the landmark that lat/lng came from
   category?: SpaceCategory;
   unit?: BookingUnit;
   minPrice?: number; // rupees per selected unit
@@ -56,12 +61,19 @@ export async function searchSpaces(p: SearchParams) {
   const where: Prisma.SpaceWhereInput = { status: "PUBLISHED" };
   if (p.category) where.category = p.category;
   if (p.capacity) where.capacity = { gte: p.capacity };
-  if (p.city) where.city = { equals: p.city, mode: "insensitive" };
+  if (p.state) where.region = p.state;
+  if (p.city) where.city = { equals: canonicalCity(p.city), mode: "insensitive" };
+  if (p.area) {
+    const listed = await listingPlaces();
+    where.address = { in: listed.filter((l) => addressHasArea(l.address, p.area!)).map((l) => l.address) };
+  }
   if (p.q) {
     where.OR = [
       { title: { contains: p.q, mode: "insensitive" } },
       { description: { contains: p.q, mode: "insensitive" } },
-      { city: { contains: p.q, mode: "insensitive" } },
+      { city: { contains: canonicalCity(p.q), mode: "insensitive" } },
+      { address: { contains: p.q, mode: "insensitive" } },
+      { region: { contains: p.q, mode: "insensitive" } },
       { amenities: { has: p.q } },
     ];
   }
