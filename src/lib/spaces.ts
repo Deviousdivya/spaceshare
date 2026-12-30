@@ -64,7 +64,11 @@ export async function searchSpaces(p: SearchParams) {
   if (p.state) where.region = p.state;
   if (p.city) where.city = { equals: canonicalCity(p.city), mode: "insensitive" };
   if (p.area) {
-    const listed = await listingPlaces();
+    // Queried live, not from the cache, so a newly published listing is found straight away.
+    const listed = await db.space.findMany({
+      where: { status: "PUBLISHED", ...(p.city ? { city: where.city } : {}), ...(p.state ? { region: p.state } : {}) },
+      select: { address: true },
+    });
     where.address = { in: listed.filter((l) => addressHasArea(l.address, p.area!)).map((l) => l.address) };
   }
   if (p.q) {
