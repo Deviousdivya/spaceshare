@@ -1,5 +1,6 @@
 import type { SpaceCategory, BookingUnit } from "@prisma/client";
 import { CATEGORIES } from "./constants";
+import { STATES } from "./india";
 import type { SearchParams } from "./spaces";
 
 type Raw = Record<string, string | string[] | undefined>;
@@ -14,9 +15,13 @@ export function parseSearchParams(raw: Raw): SearchParams {
   const category = one(raw.category);
   const unit = one(raw.unit);
   const sort = one(raw.sort);
+  const state = one(raw.state);
   return {
     q: one(raw.q)?.slice(0, 80) || undefined,
+    state: (STATES as readonly string[]).includes(state ?? "") ? state : undefined,
     city: one(raw.city)?.slice(0, 80) || undefined,
+    area: one(raw.area)?.slice(0, 80) || undefined,
+    near: one(raw.near)?.slice(0, 80) || undefined,
     category: category && category in CATEGORIES ? (category as SpaceCategory) : undefined,
     unit: unit === "HOUR" || unit === "DAY" || unit === "MONTH" ? (unit as BookingUnit) : undefined,
     minPrice: num(one(raw.minPrice)),
