@@ -33,6 +33,7 @@ const rows: Row[] = readFileSync(process.argv[2] ?? "IN.txt", "utf8")
   .map((f) => ({ name: f[2].trim(), lat: +(+f[4]).toFixed(4), lng: +(+f[5]).toFixed(4), cls: f[6], code: f[7], state: ADMIN1[f[10]], population: +f[14] }))
   .filter((r) => r.name);
 
+/** A populated place counts as a city by size or administrative status. */
 const isCity = (r: Row) =>
   r.cls === "P" && !["PPLX", "PPLQ", "PPLH", "PPLW"].includes(r.code) && (r.population >= 5000 || /^PPL(C|A|A2)$/.test(r.code));
 
