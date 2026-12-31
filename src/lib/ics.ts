@@ -25,6 +25,7 @@ export function icsUtc(d: Date) {
 /** Venue times are stored as if IST were UTC, so shift back 5h30m to get the real instant. */
 export const venueToInstant = (d: Date) => new Date(d.getTime() - IST_OFFSET_MS);
 
+/** Escape text for use in an iCalendar field. */
 export function escapeIcsText(value: string) {
   return value.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 }
