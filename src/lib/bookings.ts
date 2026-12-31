@@ -52,6 +52,7 @@ export type CreateBookingInput = {
   purpose?: string;
 };
 
+/** Create a booking after clearing expired holds on the space. */
 export async function createBooking(input: CreateBookingInput) {
   await expireStaleHolds(input.spaceId);
 
