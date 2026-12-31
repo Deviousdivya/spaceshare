@@ -112,6 +112,7 @@ const TEMPLATES: Tpl[] = [
   },
 ];
 
+/** Seeded pseudo-random generator, so demo data is the same on every run. */
 function rng(seed: number) {
   let s = seed;
   return () => ((s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296);
