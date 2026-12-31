@@ -30,6 +30,7 @@ export function availableUnits(rates: Rates): BookingUnit[] {
   return (["HOUR", "DAY", "MONTH"] as const).filter((u) => rateFor(rates, u) !== null);
 }
 
+/** Price a booking for a unit and quantity, using the owner's plan. */
 export function computeQuote(rates: Rates, unit: BookingUnit, quantity: number, ownerPlan: Plan): Quote {
   const unitPriceCents = rateFor(rates, unit);
   if (unitPriceCents === null) throw new Error(`This space is not offered by the ${unit.toLowerCase()}`);
