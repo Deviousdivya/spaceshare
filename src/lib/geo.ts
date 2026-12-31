@@ -1,6 +1,7 @@
 const EARTH_RADIUS_KM = 6371;
 const toRad = (deg: number) => (deg * Math.PI) / 180;
 
+/** Great-circle distance between two coordinates, in kilometres. */
 export function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const dLat = toRad(b.lat - a.lat);
   const dLng = toRad(b.lng - a.lng);
