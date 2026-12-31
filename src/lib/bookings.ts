@@ -22,6 +22,7 @@ export async function expireStaleHolds(spaceId?: string) {
   return count;
 }
 
+/** Load a space's opening rules, blocked dates and busy times around a period. */
 export async function loadSchedule(spaceId: string, around: { start: Date; end: Date }, minHours: number): Promise<Schedule> {
   const [rules, blocked, busy] = await Promise.all([
     db.availabilityRule.findMany({ where: { spaceId } }),
