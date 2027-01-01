@@ -157,6 +157,7 @@ export const categoryCounts = unstable_cache(async function categoryCountsUncach
   return Object.fromEntries(rows.map((r) => [r.category, r._count._all])) as Partial<Record<SpaceCategory, number>>;
 }, ["category-counts"], { revalidate: 600, tags: ["spaces"] });
 
+/** Recompute a space's rating and review count from its reviews. */
 export async function recalcRating(spaceId: string) {
   const agg = await db.review.aggregate({ where: { spaceId }, _avg: { rating: true }, _count: { _all: true } });
   await db.space.update({
