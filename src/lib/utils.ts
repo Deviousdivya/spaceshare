@@ -12,6 +12,7 @@ export function formatMoney(paise: number, currency = "INR") {
   }).format(paise / 100);
 }
 
+/** Turn text into a URL-friendly slug. */
 export function slugify(input: string) {
   return input
     .toLowerCase()
