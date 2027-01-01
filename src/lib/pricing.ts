@@ -21,6 +21,7 @@ export type Quote = {
   commissionRate: number;
 };
 
+/** Return the price for a booking unit, or null if it is not offered. */
 export function rateFor(rates: Rates, unit: BookingUnit): number | null {
   const v = unit === "HOUR" ? rates.hourlyRateCents : unit === "DAY" ? rates.dailyRateCents : rates.monthlyRateCents;
   return v && v > 0 ? v : null;
