@@ -18,6 +18,7 @@ export const overlaps = (a: Interval, b: Interval) => a.start < b.end && b.start
 export const dateKey = (d: Date) => d.toISOString().slice(0, 10);
 export const minutesOfDay = (d: Date) => d.getUTCHours() * 60 + d.getUTCMinutes();
 
+/** Add calendar months to a date in UTC. */
 export function addMonthsUTC(d: Date, months: number) {
   const out = new Date(d);
   const day = out.getUTCDate();
