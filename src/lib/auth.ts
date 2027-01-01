@@ -33,6 +33,7 @@ export async function createSession(userId: string) {
   });
 }
 
+/** Sign the user out by deleting the session cookie. */
 export async function destroySession() {
   (await cookies()).delete(COOKIE);
 }
