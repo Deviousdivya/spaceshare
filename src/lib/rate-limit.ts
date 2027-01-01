@@ -4,6 +4,7 @@
  */
 const hits = new Map<string, number[]>();
 
+/** In-memory sliding-window limit on how often a key may act. */
 export function rateLimit(key: string, max: number, windowMs: number) {
   const now = Date.now();
   const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
