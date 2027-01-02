@@ -49,7 +49,7 @@ export type SearchParams = {
 
 const rateField = { HOUR: "hourlyRateCents", DAY: "dailyRateCents", MONTH: "monthlyRateCents" } as const;
 
-const isFeatured = (o: { subscription: { plan: string; currentPeriodEnd: Date | null } | null }) =>
+export const isFeatured = (o: { subscription: { plan: string; currentPeriodEnd: Date | null } | null }) =>
   o.subscription?.plan === "PREMIUM" && (!o.subscription.currentPeriodEnd || o.subscription.currentPeriodEnd > new Date());
 
 export async function searchSpaces(p: SearchParams) {

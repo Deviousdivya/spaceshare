@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { spaceCardSelect, type SpaceCard } from "@/lib/spaces";
+import { isFeatured, spaceCardSelect, type SpaceCard } from "@/lib/spaces";
 import { SpaceCardView } from "@/components/space-card";
 
 export default async function SavedPage() {
@@ -11,7 +11,7 @@ export default async function SavedPage() {
     orderBy: { createdAt: "desc" },
     include: { space: { select: spaceCardSelect } },
   });
-  const spaces: SpaceCard[] = rows.map((r) => ({ ...r.space, featured: r.space.owner.subscription?.plan === "PREMIUM" }));
+  const spaces: SpaceCard[] = rows.map((r) => ({ ...r.space, featured: isFeatured(r.space.owner) }));
   return (
     <div>
       <h1 className="mb-6 text-2xl font-bold">Saved spaces</h1>
