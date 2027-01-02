@@ -36,6 +36,11 @@ export function formatVenueDateTime(date: Date, opts: Intl.DateTimeFormatOptions
   return showsTime ? `${out} IST` : out;
 }
 
+/** Formats a real moment, such as when something was signed, in Indian time. */
+export function formatInstant(date: Date) {
+  return `${new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }).format(date)} IST`;
+}
+
 export const formatVenueDate = (d: Date) => formatVenueDateTime(d, { timeStyle: undefined });
 
 export function minutesToLabel(mins: number) {

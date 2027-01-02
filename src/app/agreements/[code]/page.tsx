@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { formatVenueDateTime } from "@/lib/utils";
+import { formatInstant } from "@/lib/utils";
 import { PrintButton } from "@/components/print-button";
 
 export const metadata: Metadata = { title: "Rental agreement", robots: { index: false, follow: false } };
@@ -13,7 +13,7 @@ export default async function AgreementPage({ params }: { params: Promise<{ code
   const b = await db.booking.findUnique({ where: { code }, include: { agreement: true, space: { select: { ownerId: true } } } });
   if (!b?.agreement || (b.renterId !== user.id && b.space.ownerId !== user.id)) notFound();
   const a = b.agreement;
-  const sig = (name: string | null, at: Date | null) => (name && at ? `${name} — signed ${formatVenueDateTime(at)} UTC` : "Not yet signed");
+  const sig = (name: string | null, at: Date | null) => (name && at ? `${name} — signed ${formatInstant(at)}` : "Not yet signed");
 
   return (
     <article className="mx-auto my-10 max-w-3xl bg-white px-6 print:my-0">

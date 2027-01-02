@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney, formatVenueDate, formatVenueDateTime, minutesToLabel, slugify, toDateKey, parseDateKey } from "./utils";
+import { formatInstant, formatMoney, formatVenueDate, formatVenueDateTime, minutesToLabel, slugify, toDateKey, parseDateKey } from "./utils";
 
 describe("formatMoney", () => {
   it("formats paise as rupees with Indian digit grouping", () => {
@@ -49,5 +49,14 @@ describe("venue dates", () => {
 describe("date keys", () => {
   it("round-trips a calendar day", () => {
     expect(toDateKey(parseDateKey("2026-12-30"))).toBe("2026-12-30");
+  });
+});
+
+describe("formatInstant", () => {
+  it("converts to Indian time and labels it once", () => {
+    const out = formatInstant(new Date("2026-12-30T10:00:00.000Z"));
+    expect(out).toContain("3:30");
+    expect(out.endsWith("IST")).toBe(true);
+    expect(out).not.toContain("UTC");
   });
 });

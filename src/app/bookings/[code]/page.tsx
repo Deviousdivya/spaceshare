@@ -5,7 +5,7 @@ import { CalendarPlus, CheckCircle2, FileText, Printer } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { runMaintenance } from "@/lib/bookings";
-import { formatMoney, formatVenueDateTime } from "@/lib/utils";
+import { formatInstant, formatMoney, formatVenueDateTime } from "@/lib/utils";
 import { StatusBadge } from "@/components/status-badge";
 import { CancelButton, ReviewForm, SignForm } from "@/components/booking-controls";
 import { CopyButton } from "@/components/copy-button";
@@ -82,8 +82,8 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
           <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-xl bg-slate-50 p-4 font-sans text-sm leading-relaxed text-slate-700">{a.content}</pre>
           <p className="mt-2 break-all text-xs text-slate-400">SHA-256: {a.contentHash}</p>
           <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
-            <li className="rounded-lg bg-slate-50 p-3">Renter: {a.renterSignedAt ? <><strong>{a.renterSignedName}</strong> <span className="text-slate-500">signed {formatVenueDateTime(a.renterSignedAt)} UTC</span></> : <span className="text-amber-700">awaiting signature</span>}</li>
-            <li className="rounded-lg bg-slate-50 p-3">Owner: {a.ownerSignedAt ? <><strong>{a.ownerSignedName}</strong> <span className="text-slate-500">signed {formatVenueDateTime(a.ownerSignedAt)} UTC</span></> : <span className="text-amber-700">awaiting signature</span>}</li>
+            <li className="rounded-lg bg-slate-50 p-3">Renter: {a.renterSignedAt ? <><strong>{a.renterSignedName}</strong> <span className="text-slate-500">signed {formatInstant(a.renterSignedAt)}</span></> : <span className="text-amber-700">awaiting signature</span>}</li>
+            <li className="rounded-lg bg-slate-50 p-3">Owner: {a.ownerSignedAt ? <><strong>{a.ownerSignedName}</strong> <span className="text-slate-500">signed {formatInstant(a.ownerSignedAt)}</span></> : <span className="text-amber-700">awaiting signature</span>}</li>
           </ul>
           {!mySigned && active && <div className="mt-5 border-t pt-5"><SignForm code={b.code} expected={user.name} /></div>}
         </section>
