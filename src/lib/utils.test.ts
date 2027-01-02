@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatInstant, formatMoney, formatVenueDate, formatVenueDateTime, minutesToLabel, slugify, toDateKey, parseDateKey } from "./utils";
+import { formatInstant, formatMoney, formatVenueDate, formatVenueDateTime, formatVenueRange, minutesToLabel, slugify, toDateKey, parseDateKey } from "./utils";
 
 describe("formatMoney", () => {
   it("formats paise as rupees with Indian digit grouping", () => {
@@ -58,5 +58,15 @@ describe("formatInstant", () => {
     expect(out).toContain("3:30");
     expect(out.endsWith("IST")).toBe(true);
     expect(out).not.toContain("UTC");
+  });
+});
+
+describe("formatVenueRange", () => {
+  const start = new Date("2026-12-30T10:00:00.000Z");
+  it("shows the date once for a same-day booking", () => {
+    expect(formatVenueRange(start, new Date("2026-12-30T12:00:00.000Z")).match(/Dec/g)).toHaveLength(1);
+  });
+  it("keeps the end date when it differs", () => {
+    expect(formatVenueRange(start, new Date("2027-01-02T00:00:00.000Z"))).toContain("Jan");
   });
 });

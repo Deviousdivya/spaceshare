@@ -43,6 +43,12 @@ export function formatInstant(date: Date) {
 
 export const formatVenueDate = (d: Date) => formatVenueDateTime(d, { timeStyle: undefined });
 
+/** "Start → end", repeating the date only when the booking ends on a later day. */
+export function formatVenueRange(start: Date, end: Date) {
+  const sameDay = toDateKey(start) === toDateKey(end);
+  return `${formatVenueDateTime(start)} → ${formatVenueDateTime(end, sameDay ? { dateStyle: undefined } : {})}`;
+}
+
 export function minutesToLabel(mins: number) {
   const h = Math.floor(mins / 60) % 24;
   const m = mins % 60;

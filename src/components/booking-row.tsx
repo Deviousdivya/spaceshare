@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CATEGORIES } from "@/lib/constants";
-import { formatMoney, formatVenueDateTime } from "@/lib/utils";
+import { formatMoney, formatVenueRange } from "@/lib/utils";
 import { StatusBadge } from "./status-badge";
 
 type Row = {
@@ -15,7 +15,7 @@ export function BookingRow({ b, host = false }: { b: Row; host?: boolean }) {
       <Link href={`/bookings/${b.code}`} className="card flex flex-wrap items-center justify-between gap-3 p-4 transition hover:border-brand-300">
         <div className="min-w-0">
           <p className="truncate font-semibold text-ink">{b.space.title}</p>
-          <p className="text-sm text-slate-500">{formatVenueDateTime(b.startAt)} → {formatVenueDateTime(b.endAt, { dateStyle: undefined })}</p>
+          <p className="text-sm text-slate-500">{formatVenueRange(b.startAt, b.endAt)}</p>
           {host && b.renter && <p className="text-xs text-slate-500">Renter: {b.renter.name}</p>}
         </div>
         <div className="flex items-center gap-4">
