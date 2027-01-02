@@ -27,8 +27,9 @@ export function FavoriteButton({ spaceId, className }: { spaceId: string; classN
     setBusy(true);
     const next = !saved;
     setSaved(next);
-    const res = await fetch("/api/favorites", { method: next ? "POST" : "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ spaceId }) });
+    const res = await fetch("/api/favorites", { method: next ? "POST" : "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ spaceId }) }).catch(() => null);
     setBusy(false);
+    if (!res) { setSaved(!next); return; }
     if (res.status === 401) { setSaved(false); router.push(`/login?next=${encodeURIComponent(location.pathname)}`); return; }
     if (!res.ok) { setSaved(!next); return; }
     const set = await loadSaved();
