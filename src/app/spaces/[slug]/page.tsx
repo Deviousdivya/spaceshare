@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Check, Clock, Crown, MapPin, Maximize2, ShieldCheck, Star, Users } from "lucide-react";
 import { getSpaceBySlug, similarSpaces } from "@/lib/spaces";
 import { SpaceCardView } from "@/components/space-card";
+import { planOf } from "@/lib/auth";
 import { CATEGORIES, siteUrl } from "@/lib/constants";
 import { citySlug, formatMoney, minutesToLabel, formatVenueDate } from "@/lib/utils";
 import { BookingWidget } from "@/components/booking-widget";
@@ -41,7 +42,7 @@ export default async function SpacePage({ params }: Props) {
   const space = await getSpaceBySlug((await params).slug);
   if (!space || space.status !== "PUBLISHED") notFound();
   const cat = CATEGORIES[space.category];
-  const premium = space.owner.subscription?.plan === "PREMIUM";
+  const premium = planOf(space.owner) === "PREMIUM";
   const similar = await similarSpaces(space);
 
   const jsonLd = {
