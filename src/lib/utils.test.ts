@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatInstant, formatMoney, formatVenueDate, formatVenueDateTime, formatVenueRange, minutesToLabel, slugify, toDateKey, parseDateKey } from "./utils";
+import { formatInstant, formatMoney, formatVenueDate, formatVenueDateTime, formatVenueRange, minutesToLabel, slugify, toDateKey, parseDateKey, truncate } from "./utils";
 
 describe("formatMoney", () => {
   it("formats paise as rupees with Indian digit grouping", () => {
@@ -68,5 +68,14 @@ describe("formatVenueRange", () => {
   });
   it("keeps the end date when it differs", () => {
     expect(formatVenueRange(start, new Date("2027-01-02T00:00:00.000Z"))).toContain("Jan");
+  });
+});
+
+describe("truncate", () => {
+  it("leaves short text alone", () => {
+    expect(truncate("Quiet studio.", 40)).toBe("Quiet studio.");
+  });
+  it("cuts between words and adds an ellipsis", () => {
+    expect(truncate("Bright studio, with north light", 16)).toBe("Bright studio…");
   });
 });

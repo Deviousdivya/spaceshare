@@ -6,7 +6,7 @@ import { getSpaceBySlug, similarSpaces } from "@/lib/spaces";
 import { SpaceCardView } from "@/components/space-card";
 import { planOf } from "@/lib/auth";
 import { CATEGORIES, siteUrl } from "@/lib/constants";
-import { citySlug, formatMoney, minutesToLabel, formatVenueDate } from "@/lib/utils";
+import { citySlug, formatMoney, minutesToLabel, formatVenueDate, truncate } from "@/lib/utils";
 import { BookingWidget } from "@/components/booking-widget";
 import { SpacesMap } from "@/components/map-lazy";
 import { FavoriteButton } from "@/components/favorite-button";
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!space || space.status !== "PUBLISHED") return { robots: { index: false } };
   const cat = CATEGORIES[space.category];
   const price = space.hourlyRateCents ? `${formatMoney(space.hourlyRateCents)}/hr` : space.dailyRateCents ? `${formatMoney(space.dailyRateCents)}/day` : `${formatMoney(space.monthlyRateCents ?? 0)}/mo`;
-  const description = `${space.title}: ${cat.label.toLowerCase().replace(/s$/, "")} in ${space.city}, ${space.region} for up to ${space.capacity} people from ${price}. ${space.description.slice(0, 110)}…`;
+  const description = `${space.title}: ${cat.label.toLowerCase().replace(/s$/, "")} in ${space.city}, ${space.region} for up to ${space.capacity} people from ${price}. ${truncate(space.description, 110)}`;
   return {
     title: `${space.title} — ${cat.label} in ${space.city}`,
     description,

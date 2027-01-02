@@ -12,6 +12,15 @@ export function formatMoney(paise: number, currency = "INR") {
   }).format(paise / 100);
 }
 
+/** Shortens text at a word boundary, adding an ellipsis only when something was cut. */
+export function truncate(text: string, max: number) {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max + 1);
+  const space = cut.lastIndexOf(" ");
+  return `${cut.slice(0, space > 0 ? space : max).replace(/[,.;:\s]+$/, "")}…`;
+}
+
 /** Turn text into a URL-friendly slug. */
 export function slugify(input: string) {
   return input
