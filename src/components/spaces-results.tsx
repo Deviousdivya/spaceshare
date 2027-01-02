@@ -25,6 +25,10 @@ export async function SpacesResults({
   // Nothing in this exact area yet: show the rest of the city instead of a dead end.
   const widened = result.total === 0 && !!merged.area && !!merged.city;
   if (widened) result = await searchSpaces({ ...merged, area: undefined });
+  // A stale or hand-edited page number shows the last page rather than "no spaces".
+  if (result.items.length === 0 && result.total > 0) {
+    result = await searchSpaces({ ...merged, ...(widened ? { area: undefined } : {}), page: Math.ceil(result.total / result.pageSize) });
+  }
   const { items, total, page, pageSize } = result;
   const pages = Math.max(Math.ceil(total / pageSize), 1);
   const current: Record<string, string | undefined> = {
