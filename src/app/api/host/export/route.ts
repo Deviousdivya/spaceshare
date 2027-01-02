@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { toCsv } from "@/lib/csv";
+import { toDateKey } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,6 @@ export async function GET() {
     ...bookings.map((b) => [b.code, b.space.title, b.renter.name, b.startAt.toISOString(), b.endAt.toISOString(), b.unit, b.quantity, b.status, b.subtotalCents / 100, b.ownerCommissionCents / 100, b.commissionGstCents / 100, b.ownerPayoutCents / 100, b.currency]),
   ];
   return new NextResponse(toCsv(rows), {
-    headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="spaceshare-bookings.csv"', "Cache-Control": "no-store" },
+    headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="spaceshare-bookings-${toDateKey(new Date())}.csv"`, "Cache-Control": "no-store" },
   });
 }
