@@ -50,7 +50,8 @@ export function BookingWidget({
     let cancelled = false;
     fetch(`/api/spaces/${spaceId}/availability?date=${date}`)
       .then((r) => r.json())
-      .then((d) => { if (!cancelled) { setSlots(d.slots ?? []); setCloseMinute(d.closeMinute); setStartMinute(undefined); } });
+      .then((d) => { if (!cancelled) { setSlots(d.slots ?? []); setCloseMinute(d.closeMinute); setStartMinute(undefined); } })
+      .catch(() => { if (!cancelled) { setSlots([]); setError("Could not load times. Check your connection and pick the date again."); } });
     return () => { cancelled = true; };
   }, [date, unit, spaceId, refresh]);
 
@@ -78,7 +79,12 @@ export function BookingWidget({
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ spaceId, unit, quantity, startAt: startAt.toISOString(), guests, purpose: purpose || undefined }),
-    });
+    }).catch(() => null);
+    if (!res) {
+      setBusy(false);
+      setError("Could not reach SpaceShare. Check your connection and try again.");
+      return;
+    }
     const data = await res.json().catch(() => ({}));
     if (res.status === 401) return router.push(`/login?next=${encodeURIComponent(`/spaces/${slug}`)}`);
     setBusy(false);
