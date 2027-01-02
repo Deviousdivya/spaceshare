@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarPlus, CheckCircle2, FileText, Printer } from "lucide-react";
+import { CalendarPlus, CheckCircle2, FileText, Navigation, Printer } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { runMaintenance } from "@/lib/bookings";
@@ -9,6 +9,7 @@ import { formatInstant, formatMoney, formatVenueDateTime } from "@/lib/utils";
 import { StatusBadge } from "@/components/status-badge";
 import { CancelButton, ReviewForm, SignForm } from "@/components/booking-controls";
 import { CopyButton } from "@/components/copy-button";
+import { directionsUrl } from "@/lib/directions";
 
 export const metadata: Metadata = { title: "Booking details", robots: { index: false, follow: false } };
 
@@ -34,6 +35,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
           <p className="flex items-center gap-1 text-sm text-slate-500">Booking {b.code}<CopyButton value={b.code} label="Copy booking code" /></p>
           <h1 className="text-3xl font-bold">{b.space.title}</h1>
           <p className="mt-1 text-slate-600">{b.space.address}, {b.space.city}, {b.space.region}</p>
+          {b.status === "CONFIRMED" && <a href={directionsUrl(b.space.lat, b.space.lng)} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 print:hidden"><Navigation size={14} aria-hidden />Get directions</a>}
         </div>
         <StatusBadge status={b.status} />
       </div>
