@@ -7,6 +7,7 @@ import { planOf, requireUser } from "@/lib/auth";
 import { availabilitySchema, spaceSchema } from "@/lib/validation";
 import { FREE_PLAN_MAX_LISTINGS } from "@/lib/constants";
 import { slugify } from "@/lib/utils";
+import { isDateKey } from "@/lib/date-keys";
 import { canonicalCity } from "@/lib/locations/aliases";
 import type { FormState } from "./auth";
 
@@ -105,7 +106,7 @@ export async function saveAvailabilityAction(id: string, rules: unknown) {
 
 export async function blockDateAction(id: string, dateKey: string, reason?: string) {
   const { space } = await ownedSpace(id);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) throw new Error("Invalid date");
+  if (!isDateKey(dateKey)) throw new Error("Invalid date");
   const date = new Date(`${dateKey}T00:00:00.000Z`);
   await db.blockedDate.upsert({
     where: { spaceId_date: { spaceId: id, date } },
