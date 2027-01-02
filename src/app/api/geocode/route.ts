@@ -14,8 +14,9 @@ export async function GET(req: Request) {
   const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=in&q=${encodeURIComponent(q)}`, {
     headers: { "User-Agent": "SpaceShare/1.0 (marketplace geocoder)", "Accept-Language": "en" },
     next: { revalidate: 86400 },
-  });
-  if (!res.ok) return NextResponse.json({ error: "Geocoder unavailable" }, { status: 502 });
+    signal: AbortSignal.timeout(8000),
+  }).catch(() => null);
+  if (!res?.ok) return NextResponse.json({ error: "Geocoder unavailable" }, { status: 502 });
   const [hit] = (await res.json()) as Array<{ lat: string; lon: string; address?: Record<string, string> }>;
   if (!hit) return NextResponse.json({ error: "Address not found" }, { status: 404 });
   const a = hit.address ?? {};
