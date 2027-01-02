@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { isDateKey, isMonthKey } from "@/lib/date-keys";
 import { expireStaleHolds, loadSchedule } from "@/lib/bookings";
 import { hourlySlots, monthStatus } from "@/lib/booking-rules";
 
@@ -15,7 +16,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!space) return NextResponse.json({ error: "Not found" }, { status: 404 });
   await expireStaleHolds(space.id);
 
-  if (month && /^\d{4}-\d{2}$/.test(month)) {
+  if (month && isMonthKey(month)) {
     const [y, m] = month.split("-").map(Number);
     const start = new Date(Date.UTC(y, m - 1, 1));
     const end = new Date(Date.UTC(y, m, 1));
@@ -23,7 +24,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     return NextResponse.json({ days: monthStatus(y, m - 1, schedule) }, { headers: { "Cache-Control": "no-store" } });
   }
 
-  if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+  if (date && isDateKey(date)) {
     const start = new Date(`${date}T00:00:00.000Z`);
     const end = new Date(start.getTime() + 86_400_000);
     const schedule = await loadSchedule(space.id, { start, end }, space.minHours);
