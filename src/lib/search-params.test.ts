@@ -24,3 +24,13 @@ describe("parseSearchParams", () => {
     expect(parseSearchParams({ state: "Atlantis" }).state).toBeUndefined();
   });
 });
+
+describe("parseSearchParams ranges", () => {
+  it("ignores values outside their range", () => {
+    const p = parseSearchParams({ maxPrice: "-5", capacity: "0", lat: "200", lng: "-999", radius: "100000", page: "-1" });
+    for (const key of ["maxPrice", "capacity", "lat", "lng", "radiusKm", "page"] as const) expect(p[key]).toBeUndefined();
+  });
+  it("rounds fractional pages and capacity down", () => {
+    expect(parseSearchParams({ page: "2.7", capacity: "4.5" })).toMatchObject({ page: 2, capacity: 4 });
+  });
+});

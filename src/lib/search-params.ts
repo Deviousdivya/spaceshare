@@ -11,6 +11,10 @@ const num = (v: string | undefined) => {
   return Number.isFinite(n) ? n : undefined;
 };
 
+/** A number inside [min, max], or undefined so a bad value is ignored rather than queried. */
+const within = (n: number | undefined, min: number, max: number) => (n !== undefined && n >= min && n <= max ? n : undefined);
+const whole = (n: number | undefined) => (n === undefined ? undefined : Math.floor(n));
+
 export function parseSearchParams(raw: Raw): SearchParams {
   const category = one(raw.category);
   const unit = one(raw.unit);
@@ -24,13 +28,13 @@ export function parseSearchParams(raw: Raw): SearchParams {
     near: one(raw.near)?.slice(0, 80) || undefined,
     category: category && category in CATEGORIES ? (category as SpaceCategory) : undefined,
     unit: unit === "HOUR" || unit === "DAY" || unit === "MONTH" ? (unit as BookingUnit) : undefined,
-    minPrice: num(one(raw.minPrice)),
-    maxPrice: num(one(raw.maxPrice)),
-    capacity: num(one(raw.capacity)),
-    lat: num(one(raw.lat)),
-    lng: num(one(raw.lng)),
-    radiusKm: num(one(raw.radius)),
+    minPrice: within(num(one(raw.minPrice)), 0, 10_000_000),
+    maxPrice: within(num(one(raw.maxPrice)), 1, 10_000_000),
+    capacity: within(whole(num(one(raw.capacity))), 1, 5000),
+    lat: within(num(one(raw.lat)), -90, 90),
+    lng: within(num(one(raw.lng)), -180, 180),
+    radiusKm: within(num(one(raw.radius)), 1, 500),
     sort: ["recommended", "price_asc", "price_desc", "rating", "distance", "newest"].includes(sort ?? "") ? (sort as SearchParams["sort"]) : undefined,
-    page: num(one(raw.page)),
+    page: within(whole(num(one(raw.page))), 1, 10_000),
   };
 }
