@@ -99,7 +99,7 @@ export default async function SpacePage({ params }: Props) {
         <div className="space-y-10">
           <nav aria-label="On this page" className="sticky top-16 z-30 -mx-4 overflow-x-auto border-b border-slate-100 bg-white/90 px-4 backdrop-blur sm:mx-0 sm:px-0">
             <ul className="flex gap-1 whitespace-nowrap py-2 text-sm font-medium">
-              {[["#about", "About"], ["#amen-section", "Amenities"], ["#hours-section", "Hours"], ...(space.rules ? [["#rules-section", "Rules"]] : []), ["#loc-section", "Location"], ["#rev-section", "Reviews"]].map(([href, label]) => (
+              {[["#about", "About"], ...(space.amenities.length ? [["#amen-section", "Amenities"]] : []), ["#hours-section", "Hours"], ...(space.rules ? [["#rules-section", "Rules"]] : []), ["#loc-section", "Location"], ["#rev-section", "Reviews"]].map(([href, label]) => (
                 <li key={href}><a href={href} className="rounded-lg px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-ink">{label}</a></li>
               ))}
             </ul>
@@ -116,12 +116,14 @@ export default async function SpacePage({ params }: Props) {
             <p className="mt-4 text-sm text-slate-500">Hosted by <strong className="text-ink">{space.owner.name}</strong> · on SpaceShare since {formatVenueDate(space.owner.createdAt)}</p>
           </section>
 
-          <section id="amen-section" aria-labelledby="amen" className="scroll-mt-32">
-            <h2 id="amen" className="mb-4 text-xl font-semibold">Amenities</h2>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {space.amenities.map((a) => <li key={a} className="flex items-center gap-2"><Check size={16} className="text-brand-600" />{a}</li>)}
-            </ul>
-          </section>
+          {space.amenities.length > 0 && (
+            <section id="amen-section" aria-labelledby="amen" className="scroll-mt-32">
+              <h2 id="amen" className="mb-4 text-xl font-semibold">Amenities</h2>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {space.amenities.map((a) => <li key={a} className="flex items-center gap-2"><Check size={16} className="text-brand-600" />{a}</li>)}
+              </ul>
+            </section>
+          )}
 
           <section id="hours-section" aria-labelledby="hours" className="scroll-mt-32">
             <div className="mb-4 flex flex-wrap items-center gap-3"><h2 id="hours" className="text-xl font-semibold">Opening hours</h2><OpenNowBadge rules={space.availability} /></div>
