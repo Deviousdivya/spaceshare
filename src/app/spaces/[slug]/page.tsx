@@ -108,7 +108,7 @@ export default async function SpacePage({ params }: Props) {
             <div className="flex flex-wrap gap-6 border-b border-slate-100 pb-6 text-sm">
               <span className="inline-flex items-center gap-2"><Users className="text-brand-600" size={18} />Up to <strong className="text-ink">{space.capacity}</strong> guests</span>
               {space.areaSqft && <span className="inline-flex items-center gap-2"><Maximize2 className="text-brand-600" size={18} /><strong className="text-ink">{space.areaSqft.toLocaleString()}</strong> sq ft</span>}
-              <span className="inline-flex items-center gap-2"><Clock className="text-brand-600" size={18} />Min. <strong className="text-ink">{space.minHours}h</strong> hourly booking</span>
+              {space.hourlyRateCents && <span className="inline-flex items-center gap-2"><Clock className="text-brand-600" size={18} />Min. <strong className="text-ink">{space.minHours}h</strong> hourly booking</span>}
               <span className="inline-flex items-center gap-2"><ShieldCheck className="text-brand-600" size={18} />Digital agreement included</span>
             </div>
             <h2 className="mb-3 mt-6 text-xl font-semibold">About this space</h2>
