@@ -49,7 +49,8 @@ export function ReviewForm({ code }: { code: string }) {
           </button>
         ))}
       </div>
-      <textarea className="input" rows={3} value={comment} onChange={(e) => setComment(e.target.value)} placeholder="How was the space and your host?" required minLength={10} />
+      <textarea className="input" rows={3} value={comment} onChange={(e) => setComment(e.target.value)} placeholder="How was the space and your host?" required minLength={10} maxLength={1200} aria-describedby="review-count" />
+      <p id="review-count" className="text-right text-xs text-slate-500">{comment.length < 10 ? `${10 - comment.length} more characters needed` : `${comment.length} / 1200`}</p>
       <button className="btn-primary" disabled={pending}>Submit review</button>
       <Msg r={r} />
     </form>
