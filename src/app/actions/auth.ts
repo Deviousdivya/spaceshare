@@ -6,6 +6,7 @@ import { createSession, destroySession, hashPassword, verifyPassword } from "@/l
 import { loginSchema, signupSchema } from "@/lib/validation";
 import { headers } from "next/headers";
 import { rateLimit } from "@/lib/rate-limit";
+import { safeNext } from "@/lib/safe-next";
 
 async function clientKey(scope: string) {
   const h = await headers();
@@ -13,8 +14,6 @@ async function clientKey(scope: string) {
 }
 
 export type FormState = { error?: string; ok?: boolean; fieldErrors?: Record<string, string[] | undefined> } | undefined;
-
-const safeNext = (n: FormDataEntryValue | null) => (typeof n === "string" && n.startsWith("/") && !n.startsWith("//") ? n : "/dashboard");
 
 export async function signupAction(_: FormState, formData: FormData): Promise<FormState> {
   if (!rateLimit(await clientKey("signup"), 5, 10 * 60_000)) return { error: "Too many sign-up attempts. Try again in a few minutes." };
